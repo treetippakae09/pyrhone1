@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำสั่ง Sprite หรรษา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#2b2250; --muted:#6b6290; --card:#fff; --line:#e7defd;
+  --pri:#7c4dff; --pri-d:#5a2fe0; --pink:#ff4f9a; --yel:#ffc93c; --grn:#1fbf6a; --blu:#2f8cff; --org:#ff8a3d; --red:#ff4d6a;
+  --c-var:#d61f6e; --c-kw:#2160e0; --c-str:#118a43; --c-num:#d9690a; --c-op:#6a5aa0;
+  --code-bg:#1f1840; --code-ink:#f3efff;
+  --h-var:#ff8cc0; --h-kw:#86c8ff; --h-str:#86eab0; --h-num:#ffc673; --h-op:#cfc6ff; --h-com:#8f86b3;
+  --f-head:"Mali","Sarabun",sans-serif; --f-body:"Sarabun","Leelawadee UI",sans-serif; --f-code:"JetBrains Mono","Sarabun",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#dff3ff}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;min-height:100vh;
+  background:radial-gradient(700px 400px at 90% 0%,#ffe1f0 0,transparent 70%),radial-gradient(800px 500px at 0% 30%,#fff1c9 0,transparent 70%),linear-gradient(180deg,#dff3ff,#f3ecff 60%,#fff5e6)}
+h1,h2,h3{font-family:var(--f-head);line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+button{font-family:var(--f-head);font-size:17px;cursor:pointer;border:0;color:inherit}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:3px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--f-head);font-weight:700;font-size:20px;flex:1 1 auto;min-width:0}
+.logo b{background:linear-gradient(90deg,var(--pri),var(--pink),var(--org));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .ic{width:38px;height:38px;border-radius:12px;background:var(--yel);display:grid;place-items:center;font-size:22px;box-shadow:0 3px 0 #e0a800}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#f3eeff;border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.demo{background:#fff4d6;border-color:#ffd977}
+.chip.live{background:#e3fbef;border-color:#9fe8c2}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;box-shadow:0 4px 0 var(--pri-d);transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--pri-d)}
+.btn.pink{background:var(--pink);box-shadow:0 4px 0 #d12f78}
+.btn.grn{background:var(--grn);box-shadow:0 4px 0 #13924f}
+.btn.yel{background:var(--yel);color:#4a3500;box-shadow:0 4px 0 #d9a300}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.sm{padding:6px 14px;font-size:15px;border-radius:11px}
+.btn.big{padding:14px 28px;font-size:20px}
+
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 6px 0 rgba(124,77,255,.12)}
+.screen{padding:22px 0 60px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.center{text-align:center}
+
+/* login */
+.hero-title{text-align:center;margin:10px 0 18px}
+.hero-title .big{font-size:clamp(34px,7vw,58px);font-family:var(--f-head);font-weight:700;line-height:1.1}
+.hero-title .big span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.hero-title .big span:nth-child(2){animation-delay:.2s;color:var(--pink)}
+.hero-title .big span:nth-child(1){color:var(--pri)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.login{max-width:520px;margin:0 auto}
+.field-l{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{font:inherit;color:inherit;width:100%;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--red);font-weight:600;min-height:1.6em;margin-top:6px}
+
+/* map */
+.status-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:3px dashed #c9b8ff;border-radius:18px;padding:12px 16px;margin-bottom:18px}
+.status-bar .dot{width:12px;height:12px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(31,191,106,.5);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(31,191,106,0)}100%{box-shadow:0 0 0 0 rgba(31,191,106,0)}}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;position:relative}
+.stn{position:relative;background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.06);transition:transform .15s}
+.stn .emo{font-size:46px;line-height:1;width:72px;height:72px;border-radius:20px;display:grid;place-items:center;margin-bottom:4px}
+.stn .num{font-family:var(--f-head);font-weight:700;font-size:14px;letter-spacing:.04em;opacity:.8}
+.stn h3{font-size:20px}
+.stn .topic{font-size:14px;color:var(--muted);flex:1}
+.stn.open{border-color:var(--pri);animation:glow 2s ease-in-out infinite}
+.stn.open:hover{transform:translateY(-3px)}
+@keyframes glow{50%{box-shadow:0 6px 0 rgba(124,77,255,.25),0 0 0 6px rgba(124,77,255,.15)}}
+.stn.locked{filter:grayscale(.85);opacity:.7}
+.stn.passed{border-color:var(--grn)}
+.badge{position:absolute;top:12px;right:12px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eee}
+.badge.open{background:var(--pri);color:#fff}
+.badge.passed{background:var(--grn);color:#fff}
+.stars{color:var(--yel);font-size:18px;letter-spacing:2px;text-shadow:0 1px 0 #d9a300}
+.stars .off{color:#e5e0f2;text-shadow:none}
+
+/* lesson */
+.lesson-head{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.lesson-head .emo{font-size:52px;width:84px;height:84px;border-radius:24px;display:grid;place-items:center;flex:none}
+.lesson-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+@media (max-width:820px){.lesson-grid{grid-template-columns:1fr}}
+.sec-t{font-family:var(--f-head);font-weight:700;font-size:19px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.know p+p{margin-top:8px}
+.tpl-box{background:linear-gradient(135deg,#fff7d6,#ffe8f3);border:3px solid #ffc93c;border-radius:20px;padding:16px;margin:16px 0}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;font-family:var(--f-code);font-size:clamp(17px,2.6vw,24px);font-weight:700}
+.tpl .p{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:12px;background:#fff;border:2px solid currentColor}
+.tpl .p small{font-family:var(--f-body);font-size:12px;font-weight:600;margin-top:2px;white-space:nowrap}
+.tpl .v{color:var(--c-var)} .tpl .k{color:var(--c-kw)} .tpl .s{color:var(--c-str)} .tpl .n{color:var(--c-num)} .tpl .o{color:var(--c-op)}
+.parts{display:grid;gap:8px;margin-top:10px}
+.parts div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.parts code{flex:none}
+code,.code{font-family:var(--f-code)}
+code,pre,.tok,.fall,.slots,.tpl,textarea.ed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code.i{background:#f1ecff;color:var(--pri-d);padding:1px 6px;border-radius:7px;font-size:.92em}
+pre.code{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.7;overflow-x:auto;white-space:pre}
+.h-var{color:var(--c-var)} .h-kw{color:var(--c-kw)} .h-str{color:var(--c-str)} .h-num{color:var(--c-num)} .h-op{color:var(--c-op)} .h-com{color:#8a83a6;font-style:italic}
+pre.code .h-var,.slots .h-var{color:var(--h-var)} pre.code .h-kw,.slots .h-kw{color:var(--h-kw)} pre.code .h-str,.slots .h-str{color:var(--h-str)} pre.code .h-num,.slots .h-num{color:var(--h-num)} pre.code .h-op,.slots .h-op{color:var(--h-op)} pre.code .h-com{color:var(--h-com)}
+.note{background:repeating-linear-gradient(#fff 0 31px,#cfe3ff 31px 32px);border:3px solid #9cc7ff;border-left:14px solid #ff8fb8;border-radius:16px;padding:12px 16px 8px;line-height:32px}
+.note ol{margin:0;padding-left:22px}
+.note .sec-t{line-height:1.4}
+.ex{display:grid;gap:10px;margin-top:10px}
+
+/* stage */
+.stage{position:relative;min-height:190px;border-radius:18px;border:3px solid #bfe0ff;background:linear-gradient(#bfe6ff 0 62%,#9fe3a8 62%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:clamp(16px,6vw,60px);padding:14px 10px 18px;flex-wrap:wrap}
+.stage .empty{position:absolute;inset:0;display:grid;place-items:center;color:#4a6c8f;font-weight:600;font-size:15px}
+.actor{position:relative;display:flex;flex-direction:column;align-items:center;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+.actor .face{font-size:58px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+.actor .tag{font-family:var(--f-code);font-size:12px;font-weight:700;background:rgba(255,255,255,.85);border-radius:8px;padding:0 6px;margin-top:2px}
+@keyframes pop{from{transform:scale(0)}}
+.bubble{position:relative;margin-bottom:10px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-weight:700;max-width:220px;text-align:center;word-break:break-word;animation:pop .25s ease-out;font-size:16px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.bubble .tbar{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:var(--org);transform-origin:left;animation:shrink linear forwards}
+@keyframes shrink{to{transform:scaleX(0)}}
+.bubble-slot{min-height:46px;display:flex;align-items:flex-end}
+.console{margin-top:10px;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600}
+.console.bad{background:#ffe8ec;color:#b3173a;border:2px solid #ffb3c1}
+.console.good{background:#e3fbef;color:#0f7a43;border:2px solid #9fe8c2}
+
+/* play */
+.play-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.play-head h2{font-size:22px;flex:1 1 220px}
+.pill{background:#fff;border:3px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;font-family:var(--f-head);white-space:nowrap}
+.field{position:relative;height:min(62vh,470px);min-height:340px;border-radius:22px;overflow:hidden;border:3px solid #c9b8ff;background:
+  radial-gradient(circle at 20% 20%,rgba(255,255,255,.6) 0 40px,transparent 41px),radial-gradient(circle at 75% 12%,rgba(255,255,255,.5) 0 55px,transparent 56px),
+  linear-gradient(#a8dcff,#d9ccff 70%,#ffd6ea);touch-action:none;user-select:none;-webkit-user-select:none}
+.fall{position:absolute;top:0;left:0;padding:6px 12px;border-radius:12px;background:#fff;border:3px solid #2b2250;font-family:var(--f-code);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.15);will-change:transform}
+.hero{position:absolute;bottom:6px;left:0;width:84px;text-align:center;font-size:40px;line-height:1;will-change:transform;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.hero .b{display:block;font-size:46px;margin-top:-10px}
+.floaty{position:absolute;font-family:var(--f-head);font-weight:700;font-size:22px;pointer-events:none;animation:up .9s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.ref{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;background:#fff;border:3px solid #ffd977;border-radius:16px;padding:8px 14px;font-weight:600}
+.ref code{font-size:17px;font-weight:700}
+.bag{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:30px}
+.bag span{font-family:var(--f-code);font-size:12px;background:#e3fbef;border:2px solid #9fe8c2;border-radius:8px;padding:1px 8px}
+.overlay{position:absolute;inset:0;background:rgba(43,34,80,.55);display:grid;place-items:center;z-index:5;padding:16px}
+.overlay .card{text-align:center;max-width:380px}
+.toast-in{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;padding:6px 14px;border-radius:12px;font-size:15px;z-index:4;max-width:92%;text-align:center;animation:pop .2s}
+.ctrl{display:none;gap:10px;justify-content:center;margin-top:10px}
+@media (pointer:coarse){.ctrl{display:flex}}
+.ctrl button{width:72px;height:56px;border-radius:16px;background:#fff;border:3px solid var(--line);font-size:26px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* build */
+.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--code-bg);border-radius:16px;padding:12px;min-height:58px;font-family:var(--f-code);font-weight:700;font-size:18px}
+.slot{min-width:30px;height:38px;border-radius:10px;border:2px dashed #6f64a8;display:grid;place-items:center;padding:0 8px;color:transparent}
+.slot.f{border:2px solid transparent;background:rgba(255,255,255,.08);animation:pop .2s}
+.given{margin-bottom:8px}
+.bfield{position:relative;height:300px;border-radius:22px;border:3px solid #c9b8ff;background:linear-gradient(#e8f6ff,#f6efff);overflow:hidden;margin-top:12px}
+.tok{position:absolute;transform:translate(-50%,-50%);padding:8px 14px;border-radius:999px;background:#fff;border:3px solid #2b2250;font-family:var(--f-code);font-weight:700;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.18);animation:float 3s ease-in-out infinite;white-space:nowrap}
+.tok:hover{background:#fff7d6}
+.tok.hint{background:#fff1a8;border-color:var(--org);box-shadow:0 0 0 6px rgba(255,138,61,.3)}
+@keyframes float{50%{margin-top:-8px}}
+
+/* predict / quiz */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.opt{background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 16px;font-family:var(--f-body);font-weight:600;text-align:left;box-shadow:0 4px 0 var(--line);font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.ok{background:#e3fbef;border-color:var(--grn);box-shadow:0 4px 0 #9fe8c2}
+.opt.no{background:#ffe8ec;border-color:var(--red);box-shadow:0 4px 0 #ffb3c1}
+.opt code{font-size:15px}
+.opt.ok:disabled,.opt.no:disabled{opacity:1}
+.why{margin-top:12px;padding:10px 14px;border-radius:14px;background:#f3eeff;font-weight:500}
+.gate-door{font-size:64px;line-height:1;text-align:center}
+.prog{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}
+.prog i{width:34px;height:8px;border-radius:4px;background:#e7defd}
+.prog i.on{background:var(--pri)} .prog i.ok{background:var(--grn)} .prog i.no{background:var(--red)}
+
+/* type */
+textarea.ed{font-family:var(--f-code);font-size:17px;line-height:1.7;min-height:170px;background:var(--code-bg);color:var(--code-ink);border-color:#3b2f73;resize:vertical;tab-size:4}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.type-grid{grid-template-columns:1fr}}
+
+/* result */
+.result{max-width:520px;margin:20px auto;text-align:center}
+.result .stars{font-size:56px;letter-spacing:8px}
+.result .score{font-family:var(--f-head);font-size:48px;font-weight:700;color:var(--pri)}
+
+/* teacher */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tlv{border:3px solid var(--line);border-radius:18px;padding:12px;background:#fff;text-align:left;font-family:var(--f-body);display:flex;flex-direction:column;gap:4px}
+.tlv.on{border-color:var(--grn);background:#e9fdf2}
+.tlv .sw{align-self:flex-start;font-family:var(--f-head);font-weight:700;font-size:14px;padding:2px 12px;border-radius:999px;background:#eee}
+.tlv.on .sw{background:var(--grn);color:#fff}
+.tbl-wrap{overflow-x:auto;border:3px solid var(--line);border-radius:16px;background:#fff;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid #eee7ff;text-align:left;white-space:nowrap}
+th{background:#f3eeff;font-family:var(--f-head);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.sum div{background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 14px}
+.sum b{display:block;font-family:var(--f-head);font-size:28px;color:var(--pri);font-variant-numeric:tabular-nums}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center;animation:pop .2s}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.card{padding:16px}.logo{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><span class="ic">🎭</span><b>คำสั่ง Sprite หรรษา</b></div>
+    <span id="modeChip" class="chip"></span>
+    <span id="meChip" class="chip" hidden></span>
+    <button id="btnOut" class="btn ghost sm" hidden>ออกจากระบบ</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ========== LOGIN ========== -->
+<section id="scrLogin" class="screen">
+  <div class="hero-title">
+    <div class="big"><span>Sprite</span> <span>หรรษา</span></div>
+    <p class="muted">ผจญภัยเก็บคำ ฝึกคำสั่งให้ตัวละครพูดได้ด้วย Python</p>
+  </div>
+  <div class="card login">
+    <h2>👋 ลงชื่อเข้าผจญภัย</h2>
+    <label class="field-l" for="inName">ชื่อ-นามสกุล</label>
+    <input id="inName" autocomplete="off" placeholder="เช่น ด.ญ.ใบเตย ใจดี" maxlength="60">
+    <div class="grid2">
+      <div><label class="field-l" for="inGrade">ชั้น</label><select id="inGrade"></select></div>
+      <div><label class="field-l" for="inRoom">ห้อง</label><select id="inRoom"></select></div>
+    </div>
+    <div id="loginErr" class="err"></div>
+    <button id="btnLogin" class="btn big" style="width:100%">เริ่มผจญภัย 🚀</button>
+    <p class="center" style="margin-top:14px"><button id="btnTeacherGo" class="btn ghost sm">🧑‍🏫 สำหรับครู</button></p>
+  </div>
+</section>
+
+<!-- ========== MAP ========== -->
+<section id="scrMap" class="screen" hidden>
+  <div class="status-bar">
+    <span class="dot"></span>
+    <b id="openTxt">กำลังเชื่อมต่อ…</b>
+    <span class="muted" style="font-size:14px">ด่านจะเปิดเมื่อครูกดเปิด — หน้าจอจะอัปเดตเอง</span>
+    <span style="flex:1"></span>
+    <span class="pill">⭐ คะแนนรวม <span id="totalScore">0</span></span>
+  </div>
+  <div id="previewNote" class="ref" hidden>🧑‍🏫 โหมดครูทดลองเล่น — ทุกด่านเปิด และไม่บันทึกคะแนน <button id="btnBackTeacher" class="btn sm ghost">กลับหน้าครู</button></div>
+  <h2 style="margin-bottom:12px">🗺️ แผนที่ผจญภัย</h2>
+  <div id="map" class="map"></div>
+</section>
+
+<!-- ========== LESSON ========== -->
+<section id="scrLesson" class="screen" hidden></section>
+
+<!-- ========== PLAY ========== -->
+<section id="scrPlay" class="screen" hidden></section>
+
+<!-- ========== GATE ========== -->
+<section id="scrGate" class="screen" hidden></section>
+
+<!-- ========== RESULT ========== -->
+<section id="scrResult" class="screen" hidden></section>
+
+<!-- ========== TEACHER ========== -->
+<section id="scrTeacher" class="screen" hidden>
+  <div id="tLogin" class="card login">
+    <h2>🧑‍🏫 เข้าสู่ระบบครู</h2>
+    <label class="field-l" for="inPin">รหัสครู</label>
+    <input id="inPin" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัสเริ่มต้นอยู่ในชีต Settings">
+    <div id="pinErr" class="err"></div>
+    <div class="row"><button id="btnPin" class="btn">เข้าสู่ระบบ</button><button class="btn ghost" data-go="scrLogin">ย้อนกลับ</button></div>
+  </div>
+  <div id="tPanel" hidden>
+    <div class="row" style="margin-bottom:14px"><h2 style="flex:1">🧑‍🏫 แผงควบคุมครู</h2><button id="btnTLogout" class="btn ghost sm">ออกจากหน้าครู</button></div>
+    <div class="card">
+      <div class="sec-t">🎮 เปิด–ปิดด่าน (นักเรียนทุกเครื่องเห็นภายใน ~5 วินาที)</div>
+      <div id="tLevels" class="tgrid"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="btnAllOn" class="btn grn sm">เปิดทุกด่าน</button>
+        <button id="btnAllOff" class="btn pink sm">ปิดทุกด่าน</button>
+        <span id="tLvMsg" class="muted" style="font-size:14px"></span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="sec-t">📊 คะแนนนักเรียนรายห้อง</div>
+      <div class="row">
+        <label>ชั้น <select id="fGrade" style="width:auto"></select></label>
+        <label>ห้อง <select id="fRoom" style="width:auto"></select></label>
+        <button id="btnRefresh" class="btn sm">🔄 รีเฟรช</button>
+        <label class="row" style="gap:6px;font-size:15px"><input id="autoRef" type="checkbox" style="width:auto"> อัปเดตอัตโนมัติทุก 15 วิ</label>
+        <button id="btnCsv" class="btn ghost sm">⬇️ ดาวน์โหลด CSV</button>
+      </div>
+      <div id="tSum" class="sum"></div>
+      <div class="tbl-wrap"><table id="tTable"></table></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+// ถ้าเปิดผ่านลิงก์ Web app ของ Apps Script ไม่ต้องแก้อะไร
+// ถ้านำไฟล์นี้ไปโฮสต์ที่อื่น ให้ใส่ URL ของ Web app (ลงท้าย /exec) ที่นี่
+const API_URL = 'https://script.google.com/macros/s/AKfycbyJ6-CbvzhBOFHa9AAPa_AJWrpRE-UlJSyaWkJYZNFeMHhMlMgzvqJz3GssChRXh1_VVg/exec';
+
+const IS_GAS = !!(window.google && google.script && google.script.run);
+const MODE = IS_GAS ? 'gas' : (API_URL ? 'fetch' : 'demo');
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function toast(msg, ms = 2600) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function starsHtml(n) { let s = ''; for (let i = 1; i <= 3; i++) s += i <= n ? '★' : '<span class="off">★</span>'; return `<span class="stars">${s}</span>`; }
+
+/* simple Python highlighter */
+function hl(code) {
+  const re = /(#.*$)|("[^"\n]*"?|'[^'\n]*'?)|(\b\d+(?:\.\d+)?\b)|(\bSprite\b|\bsay\b)|([A-Za-z_฀-๿][\w฀-๿]*)|([=(),.])/gm;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? 'com' : m[2] ? 'str' : m[3] ? 'num' : m[4] ? 'kw' : m[5] ? 'var' : 'op';
+    out += `<span class="h-${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+const codeBlock = c => `<pre class="code">${hl(c)}</pre>`;
+
+/* =========================================================
+   API (Apps Script / fetch / demo)
+   ========================================================= */
+function call(action, payload = {}) {
+  if (MODE === 'gas') return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(action, payload)).then(unwrap);
+  if (MODE === 'fetch') return fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) }).then(r => r.json()).then(unwrap);
+  return demoApi(action, payload).then(unwrap);
+}
+function unwrap(r) { if (!r || !r.ok) throw new Error((r && r.error) || 'เชื่อมต่อไม่สำเร็จ'); return r.data; }
+const keyOf = (n, g, r) => [String(n).replace(/\s+/g, ' ').trim().toLowerCase(), String(g).trim(), String(r).trim()].join('|');
+function bestByLevel(rows) {
+  const best = {};
+  rows.forEach(r => { const b = best[r.level]; if (!b) best[r.level] = { score: r.score, stars: r.stars }; else { b.score = Math.max(b.score, r.score); b.stars = Math.max(b.stars, r.stars); } });
+  return best;
+}
+// โหมดทดลอง: เก็บข้อมูลในเบราว์เซอร์นี้ (เปิดแท็บครู + แท็บนักเรียนทดสอบได้)
+async function demoApi(a, p) {
+  await sleep(120);
+  const db = store.get('spriteHansaDemo') || demoApi.mem || (demoApi.mem = { open: [1], rows: [], pin: '1234' });
+  const save = () => { demoApi.mem = db; store.set('spriteHansaDemo', db); };
+  const pinOk = () => String(p.pin) === db.pin;
+  switch (a) {
+    case 'getState': return { ok: true, data: { openLevels: db.open, levelCount: 5 } };
+    case 'getProgress': { const k = keyOf(p.name, p.grade, p.room); return { ok: true, data: bestByLevel(db.rows.filter(r => keyOf(r.name, r.grade, r.room) === k)) }; }
+    case 'saveScore': db.rows.push({ ...p, time: new Date().toISOString().slice(0, 16).replace('T', ' ') }); save(); return { ok: true, data: { saved: true } };
+    case 'teacherLogin': return pinOk() ? { ok: true, data: {} } : { ok: false, error: 'รหัสครูไม่ถูกต้อง (โหมดทดลองใช้ 1234)' };
+    case 'setLevels': if (!pinOk()) return { ok: false, error: 'รหัสครูไม่ถูกต้อง' }; db.open = p.levels.slice().sort(); save(); return { ok: true, data: { openLevels: db.open } };
+    case 'getScores': if (!pinOk()) return { ok: false, error: 'รหัสครูไม่ถูกต้อง' }; return { ok: true, data: { rows: db.rows, openLevels: db.open } };
+  }
+  return { ok: false, error: 'unknown' };
+}
+
+/* =========================================================
+   MINI PYTHON INTERPRETER (Sprite + say)
+   ========================================================= */
+const ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const normQuotes = s => s.replace(/[“”„″]/g, '"').replace(/[‘’‚′]/g, "'");
+function stripComment(line) { let q = null; for (let i = 0; i < line.length; i++) { const c = line[i]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '#') return line.slice(0, i); } return line; }
+function splitArgs(s) { const out = []; let cur = '', q = null; for (const ch of s) { if (q) { cur += ch; if (ch === q) q = null; } else if (ch === '"' || ch === "'") { q = ch; cur += ch; } else if (ch === ',') { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return { parts: out, unclosed: !!q }; }
+function badName(n) {
+  if (/\s/.test(n)) return `ชื่อตัวแปร "${n}" ห้ามเว้นวรรค (ใช้ _ แทน เช่น my_cat)`;
+  if (/^\d/.test(n)) return `ชื่อตัวแปร "${n}" ห้ามขึ้นต้นด้วยตัวเลข`;
+  if (/[^\x00-\x7F]/.test(n)) return `ชื่อตัวแปร "${n}" ควรเป็นภาษาอังกฤษ`;
+  return `ชื่อตัวแปร "${n}" ใช้ได้แค่ตัวอักษรอังกฤษ ตัวเลข และ _`;
+}
+function evalExpr(src, env) {
+  src = src.trim();
+  if (!src) throw 'ต้องใส่ข้อความหรือตัวแปรในวงเล็บ';
+  let m;
+  if ((m = src.match(/^"([^"]*)"$/)) || (m = src.match(/^'([^']*)'$/))) return { v: m[1], kind: 'str' };
+  if (/^-?\d+(\.\d+)?$/.test(src)) return { v: src, kind: 'num' };
+  if (ID.test(src)) {
+    if (!(src in env)) {
+      const near = Object.keys(env).find(k => k.toLowerCase() === src.toLowerCase());
+      if (near) throw `ไม่รู้จักตัวแปร ${src} — ตัวพิมพ์เล็ก/ใหญ่ต้องตรงกัน คุณหมายถึง ${near} ใช่ไหม?`;
+      throw `ยังไม่ได้ประกาศตัวแปร ${src} (ถ้าต้องการให้เป็นข้อความ ต้องใส่ใน " ")`;
+    }
+    const e = env[src];
+    if (e.type === 'sprite') return { v: `Sprite('${e.name}')`, kind: 'var', base: 'sprite' };
+    return { v: e.v, kind: 'var', base: e.kind };
+  }
+  if (/^(["'])[^"']*\1\s+\S/.test(src)) throw 'ลืมเครื่องหมาย , คั่นระหว่างข้อความกับเวลา';
+  if (/^["']/.test(src) || /["']$/.test(src)) throw 'เครื่องหมายคำพูด " " ต้องมีทั้งเปิดและปิด';
+  if (/[^\x00-\x7F]/.test(src)) throw `ข้อความ ${src} ต้องอยู่ในเครื่องหมาย " " เช่น "${src}"`;
+  throw `ไม่เข้าใจ ${src}`;
+}
+function execLine(raw, line, env, steps) {
+  if (/^[ \t]+\S/.test(raw)) throw 'ห้ามเว้นวรรคหน้าบรรทัด (Python เคร่งเรื่องย่อหน้า)';
+  let m;
+  const head = line.split(/["']/)[0];
+  if (head.includes('==')) throw 'ประกาศตัวแปรใช้ = ตัวเดียว (== ใช้เปรียบเทียบ)';
+  if (/^Sprite\s*\(.*\)\s*=/.test(line)) throw 'ตัวแปรต้องอยู่ทางซ้ายของ = เช่น cat = Sprite(\'Cat\')';
+  if ((m = line.match(/^([^=("'.]+?)\s*=\s*(.*)$/))) {
+    const name = m[1].trim(), right = m[2].trim();
+    if (!ID.test(name)) throw badName(name);
+    if (!right) throw 'หลัง = ต้องมีค่า';
+    if (/^sprite\s*\(/i.test(right) && !/^Sprite/.test(right)) throw 'Sprite ต้องขึ้นต้นด้วย S ตัวใหญ่';
+    if (/^Sprite\s*["']/.test(right)) throw 'ลืมวงเล็บ ( ) หลัง Sprite';
+    const fn = right.match(/^([A-Za-z_]\w*)\s*\(/);
+    if (fn && fn[1] !== 'Sprite') throw `ไม่รู้จัก ${fn[1]} — หมายถึง Sprite ใช่ไหม?`;
+    if (fn) {
+      if (!right.endsWith(')')) throw 'ลืมปิดวงเล็บ )';
+      const inner = right.replace(/^Sprite\s*\(/, '').slice(0, -1).trim();
+      const s = inner.match(/^"([^"]+)"$/) || inner.match(/^'([^']+)'$/);
+      if (!s) throw /^["']/.test(inner) ? "เครื่องหมาย ' ต้องมีทั้งเปิดและปิด" : "ชื่อตัวละครต้องอยู่ในเครื่องหมาย ' ' เช่น Sprite('Cat')";
+      env[name] = { type: 'sprite', name: s[1] };
+      steps.push({ type: 'create', var: name, name: s[1] });
+      return;
+    }
+    const val = evalExpr(right, env);
+    env[name] = val.kind === 'var' ? (val.base === 'sprite' ? env[right] : { type: 'val', v: val.v, kind: val.base }) : { type: 'val', v: val.v, kind: val.kind };
+    return;
+  }
+  if ((m = line.match(/^([A-Za-z_]\w*)\s*\.\s*([A-Za-z_]\w*)\s*(.*)$/))) {
+    const obj = m[1], meth = m[2], rest = m[3].trim();
+    if (meth !== 'say') throw meth.toLowerCase() === 'say' ? 'say ต้องเป็นตัวพิมพ์เล็กทั้งหมด' : `ไม่รู้จักคำสั่ง ${meth} (ใช้ say)`;
+    if (!rest.startsWith('(')) throw 'หลัง say ต้องมีวงเล็บ ( )';
+    if (!rest.endsWith(')')) throw 'ลืมปิดวงเล็บ )';
+    if (!(obj in env)) throw `ยังไม่ได้ประกาศตัวแปร ${obj} — ต้องเขียน ${obj} = Sprite('...') ก่อน`;
+    if (env[obj].type !== 'sprite') throw `${obj} ไม่ใช่ตัวละคร จึงสั่ง say ไม่ได้`;
+    const { parts, unclosed } = splitArgs(rest.slice(1, -1));
+    if (unclosed) throw 'เครื่องหมายคำพูด " " ต้องมีทั้งเปิดและปิด';
+    if (parts.length > 2) throw 'say รับได้แค่ 2 อย่าง: ข้อความ , เวลา';
+    const a = evalExpr(parts[0], env);
+    let secs = null;
+    if (parts.length === 2) {
+      if (!parts[1]) throw 'หลังเครื่องหมาย , ต้องใส่เวลา (วินาที)';
+      const t = evalExpr(parts[1], env);
+      if (!(t.kind === 'num' || t.base === 'num')) throw 'เวลาต้องเป็นตัวเลข เช่น 2 (ไม่ต้องใส่ " ")';
+      secs = parseFloat(t.v);
+      if (!(secs > 0)) throw 'เวลาต้องมากกว่า 0';
+    }
+    steps.push({ type: 'say', var: obj, name: env[obj].name, text: String(a.v), secs, argKind: a.kind });
+    return;
+  }
+  if (/^[A-Za-z_]\w*\s+say\b/.test(line)) throw 'ลืมจุด . ระหว่างชื่อตัวแปรกับ say';
+  if (/^say\s*\(/.test(line)) throw 'ต้องบอกว่าตัวละครไหนพูด เช่น cat.say("...")';
+  if (/^[A-Za-z_]\w*\s+Sprite/.test(line)) throw 'ลืมเครื่องหมาย = ระหว่างชื่อตัวแปรกับ Sprite';
+  throw 'ไม่เข้าใจคำสั่งนี้ ลองเทียบกับเทมเพลตอีกครั้ง';
+}
+function interpret(code) {
+  const lines = normQuotes(code).split('\n'), env = {}, steps = [];
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], line = stripComment(raw).trim();
+    if (!line) continue;
+    try { execLine(stripComment(raw), line, env, steps); }
+    catch (e) { return { ok: false, steps, env, error: { line: i + 1, code: raw.trim(), msg: String(e.message || e) } }; }
+  }
+  return { ok: true, steps, env };
+}
+
+/* =========================================================
+   STAGE
+   ========================================================= */
+const FACES = { cat: '🐱', panda: '🐼', dog: '🐶', robot: '🤖', bird: '🐦', bear: '🐻', fish: '🐟', hero: '🦸', frog: '🐸', lion: '🦁', rabbit: '🐰', monkey: '🐵', unicorn: '🦄', fox: '🦊', owl: '🦉', dino: '🦖' };
+function makeStage(el, consoleEl) {
+  let token = 0;
+  const actors = {};
+  function reset(msg = 'กด ▶ รัน เพื่อดูตัวละคร') {
+    token++; for (const k in actors) delete actors[k];
+    el.innerHTML = `<div class="empty">${esc(msg)}</div>`;
+    if (consoleEl) { consoleEl.hidden = true; consoleEl.textContent = ''; }
+  }
+  function add(v, name) {
+    const e = el.querySelector('.empty'); if (e) e.remove();
+    const a = document.createElement('div'); a.className = 'actor';
+    a.innerHTML = `<div class="bubble-slot"></div><div class="face">${FACES[name.toLowerCase()] || '⭐'}</div><div class="tag">${esc(v)} · '${esc(name)}'</div>`;
+    el.appendChild(a); actors[v] = a;
+  }
+  function say(v, text, secs) {
+    const slot = actors[v].querySelector('.bubble-slot');
+    slot.innerHTML = `<div class="bubble">${esc(text)}${secs ? `<span class="tbar" style="animation-duration:${Math.min(secs, 6)}s"></span>` : ''}</div>`;
+  }
+  async function run(code) {
+    reset(''); const my = token;
+    const r = interpret(code);
+    for (const s of r.steps) {
+      if (my !== token) return r;
+      if (s.type === 'create') { add(s.var, s.name); await sleep(350); }
+      else {
+        say(s.var, s.text, s.secs);
+        if (s.secs) { await sleep(Math.min(s.secs, 6) * 1000); if (my !== token) return r; const b = actors[s.var].querySelector('.bubble-slot'); b.innerHTML = ''; }
+        else await sleep(700);
+      }
+    }
+    if (my !== token) return r;
+    if (!r.steps.length && r.ok) el.innerHTML = '<div class="empty">ยังไม่มีคำสั่ง</div>';
+    if (consoleEl) {
+      consoleEl.hidden = false;
+      if (r.ok) { consoleEl.className = 'console good'; consoleEl.textContent = '✅ รันสำเร็จ ไม่มีข้อผิดพลาด'; }
+      else { consoleEl.className = 'console bad'; consoleEl.innerHTML = `❌ บรรทัดที่ ${r.error.line}: <code>${esc(r.error.code)}</code><br>${esc(r.error.msg)}`; }
+    }
+    return r;
+  }
+  reset();
+  return { run, reset, stop: () => { token++; } };
+}
+
+/* =========================================================
+   LEVEL CONTENT
+   ========================================================= */
+const PAIRS = [['cat', 'Cat'], ['panda', 'Panda'], ['dog', 'Dog'], ['robot', 'Robot'], ['bird', 'Bird'], ['bear', 'Bear'], ['fish', 'Fish'], ['hero', 'Hero'], ['frog', 'Frog'], ['lion', 'Lion'], ['rabbit', 'Rabbit'], ['owl', 'Owl']];
+const BAD_DECL = [
+  [(v, S) => `${v} = sprite('${S}')`, 'sprite ต้องขึ้นต้นด้วย S ตัวใหญ่ → Sprite'],
+  [(v, S) => `${v} = Sprite(${S})`, "ชื่อตัวละครต้องอยู่ในเครื่องหมาย ' '"],
+  [(v, S) => `Sprite('${S}') = ${v}`, 'ตัวแปรต้องอยู่ทางซ้ายของ ='],
+  [(v, S) => `${v} == Sprite('${S}')`, 'ประกาศตัวแปรใช้ = ตัวเดียว'],
+  [(v, S) => `${v} = Sprite'${S}'`, 'ลืมวงเล็บ ( )'],
+  [(v, S) => `${v} = Sprite('${S})`, "เครื่องหมาย ' ต้องมีทั้งเปิดและปิด"],
+  [(v, S) => `${v} Sprite('${S}')`, 'ลืมเครื่องหมาย ='],
+  [(v, S) => `my ${v} = Sprite('${S}')`, 'ชื่อตัวแปรห้ามเว้นวรรค'],
+  [(v, S) => `1${v} = Sprite('${S}')`, 'ชื่อตัวแปรห้ามขึ้นต้นด้วยตัวเลข'],
+  [(v, S) => `${v} = Spirte('${S}')`, 'สะกดผิด ต้องเป็น Sprite'],
+  [(v, S) => `${v} = Sprite('${S}'`, 'ลืมปิดวงเล็บ )'],
+];
+
+const LEVELS = [
+  {
+    id: 1, place: 'หมู่บ้านตัวแปร', emo: '🏡', color: '#ffe3ef', topic: 'ประกาศตัวแปรของตัวละคร', mode: 'catch', goal: 15,
+    lesson: {
+      know: [
+        '<b>ตัวแปร (Variable)</b> คือ “กล่องที่มีชื่อ” ใช้เก็บข้อมูลไว้เรียกใช้ภายหลัง',
+        'ก่อนจะสั่งตัวละครทำอะไร เราต้อง <b>สร้างตัวแปรมาเก็บตัวละคร (Sprite)</b> ก่อน เหมือนตั้งชื่อเล่นให้ตัวละคร แล้วเรียกชื่อนั้นเพื่อสั่งงาน'
+      ],
+      tpl: [['ชื่อตัวแปร', 'v', 'ตั้งชื่อเอง'], ['=', 'o', 'เก็บค่า'], ['Sprite', 'k', 'S ตัวใหญ่'], ['(', 'o', ''], ["'ชื่อตัวละคร'", 's', "อยู่ใน ' '"], [')', 'o', '']],
+      parts: [['cat', 'ชื่อตัวแปร ภาษาอังกฤษ ห้ามเว้นวรรค ห้ามขึ้นต้นด้วยตัวเลข'], ['=', 'นำค่าทางขวา ไปเก็บในตัวแปรทางซ้าย'], ['Sprite', 'คำสั่งสร้างตัวละคร ต้องขึ้นต้นด้วย S ตัวใหญ่'], ["('Cat')", "ชื่อตัวละคร อยู่ในวงเล็บและเครื่องหมาย ' '"]],
+      examples: ["cat = Sprite('Cat')", "panda = Sprite('Panda')\nrobot = Sprite('Robot')"],
+      notes: ['ตัวแปร = กล่องที่มีชื่อ ใช้เก็บข้อมูล', "รูปแบบ: <code>ชื่อตัวแปร = Sprite('ชื่อตัวละคร')</code>", 'ตัวแปรอยู่ <b>ซ้าย</b> ของ = เสมอ', '<b>S</b>prite ขึ้นต้นด้วย S ตัวใหญ่', "ชื่อตัวละครอยู่ใน <code>( ' ' )</code>"]
+    },
+    good() { const [v, S] = pick(PAIRS); return { code: `${v} = Sprite('${S}')` }; },
+    bad() { const [v, S] = pick(PAIRS); const [f, why] = pick(BAD_DECL); return { code: f(v, S), why }; },
+    gate: [
+      { q: 'ข้อใดประกาศตัวแปร cat แทนตัวละคร Cat ได้ถูกต้อง?', opts: ["<code>cat = Sprite('Cat')</code>", "<code>cat = sprite('Cat')</code>", "<code>Sprite('Cat') = cat</code>", '<code>cat = Sprite(Cat)</code>'], why: "ตัวแปรอยู่ซ้าย = , Sprite ขึ้นต้น S ใหญ่ และชื่อตัวละครอยู่ใน ' '" },
+      { q: "ใน <code>dog = Sprite('Dog')</code> ส่วนใดคือ “ชื่อตัวแปร”?", opts: ['<code>dog</code>', '<code>Dog</code>', '<code>Sprite</code>', '<code>=</code>'], why: "ชื่อตัวแปรคือคำทางซ้ายของ = ส่วน 'Dog' คือชื่อตัวละคร" },
+      { q: 'เครื่องหมาย = ในคำสั่งประกาศตัวแปร หมายถึงอะไร?', opts: ['นำค่าทางขวาไปเก็บในตัวแปรทางซ้าย', 'เปรียบเทียบว่าเท่ากันหรือไม่', 'บวกค่าสองข้างเข้าด้วยกัน', 'จบคำสั่ง'], why: '= ใน Python คือ “เก็บค่า” (กำหนดค่า) ไม่ใช่การเปรียบเทียบ' },
+      { q: 'ชื่อตัวแปรข้อใดตั้งได้ถูกต้อง?', opts: ['<code>my_cat</code>', '<code>my cat</code>', '<code>1cat</code>', '<code>cat!</code>'], why: 'ชื่อตัวแปรห้ามเว้นวรรค ห้ามขึ้นต้นด้วยตัวเลข ใช้ได้แค่ตัวอักษร ตัวเลข และ _' },
+      { q: 'คำว่า Sprite ในคำสั่ง ต้องเขียนอย่างไร?', opts: ['ขึ้นต้นด้วย S ตัวใหญ่ ตามด้วยตัวเล็ก', 'ตัวเล็กทั้งหมด', 'ตัวใหญ่ทั้งหมด', 'เขียนแบบไหนก็ได้'], why: 'Python แยกตัวพิมพ์เล็ก–ใหญ่ ต้องเขียน Sprite เท่านั้น' }
+    ]
+  },
+  {
+    id: 2, place: 'ลานพูดได้', emo: '💬', color: '#e2f1ff', topic: 'แสดงผลผ่านตัวละครด้วย say', mode: 'build',
+    lesson: {
+      know: [
+        'เมื่อมีตัวแปรตัวละครแล้ว เราสั่งให้ตัวละคร <b>“พูด”</b> ออกทางหน้าจอได้ด้วยคำสั่ง <b>say</b> ตัวละครจะแสดงกล่องคำพูด',
+        'ใช้ <b>จุด (.)</b> ต่อท้ายชื่อตัวแปร เพื่อบอกว่า “ตัวละครนี้ ทำสิ่งนี้”'
+      ],
+      tpl: [['ชื่อตัวแปร', 'v', 'ตัวละครไหน'], ['.', 'o', 'จุด'], ['say', 'k', 'ตัวเล็ก'], ['(', 'o', ''], ['"ข้อความ"', 's', 'อยู่ใน " "'], [')', 'o', '']],
+      parts: [['cat', 'ชื่อตัวแปรที่ประกาศไว้แล้ว'], ['.', 'จุด เชื่อมตัวละครกับคำสั่ง'], ['say', 'คำสั่งพูด เขียนตัวเล็กทั้งหมด'], ['("สวัสดี")', 'ข้อความที่จะพูด อยู่ในวงเล็บและ " "']],
+      examples: ["cat = Sprite('Cat')\ncat.say(\"สวัสดีครับ\")", "panda = Sprite('Panda')\npanda.say(\"ฉันหิวไผ่จัง\")"],
+      notes: ['say = สั่งให้ตัวละครพูด (แสดงผล)', 'รูปแบบ: <code>ชื่อตัวแปร.say("ข้อความ")</code>', 'ต้องประกาศตัวแปรตัวละครก่อนใช้ say', 'มีจุด . ระหว่างชื่อตัวแปรกับ say', 'ข้อความอยู่ใน <code>" "</code>']
+    },
+    rounds: [
+      { mission: 'ให้ cat พูดว่า สวัสดี', given: "cat = Sprite('Cat')", t: ['cat', '.', 'say', '(', '"สวัสดี"', ')'], d: [['Say', 'say ต้องเป็นตัวเล็ก'], ['สวัสดี', 'ข้อความต้องอยู่ใน " "'], [',', ''], ['[', '']] },
+      { mission: 'สร้างตัวแปร panda แทนตัวละคร Panda', given: '', t: ['panda', '=', 'Sprite', '(', "'Panda'", ')'], d: [['sprite', 'S ต้องเป็นตัวใหญ่'], ['==', 'ใช้ = ตัวเดียว'], ['Panda', "ชื่อตัวละครต้องอยู่ใน ' '"], ['.', '']] },
+      { mission: 'ให้ panda พูดว่า หิวจัง', given: "panda = Sprite('Panda')", t: ['panda', '.', 'say', '(', '"หิวจัง"', ')'], d: [['Panda', 'ใช้ชื่อตัวแปร panda (ตัวเล็ก)'], ['หิวจัง', 'ข้อความต้องอยู่ใน " "'], ['=', ''], [':', '']] },
+      { mission: 'ให้ robot พูดว่า Hello', given: "robot = Sprite('Robot')", t: ['robot', '.', 'say', '(', '"Hello"', ')'], d: [['SAY', 'say ต้องเป็นตัวเล็ก'], ['Hello', 'ข้อความต้องอยู่ใน " "'], ['Sprite', ''], [';', '']] },
+      { mission: 'ให้ dog พูดว่า โฮ่ง ๆ', given: "dog = Sprite('Dog')", t: ['dog', '.', 'say', '(', '"โฮ่ง ๆ"', ')'], d: [['say.dog', 'ต้องขึ้นต้นด้วยชื่อตัวแปรก่อน'], ['โฮ่ง ๆ', 'ข้อความต้องอยู่ใน " "'], ['{', ''], ['Dog', 'ใช้ชื่อตัวแปร dog']] }
+    ],
+    gate: [
+      { q: 'ข้อใดสั่งให้ cat พูดว่า สวัสดี ได้ถูกต้อง?', opts: ['<code>cat.say("สวัสดี")</code>', '<code>cat say("สวัสดี")</code>', '<code>cat.say(สวัสดี)</code>', '<code>say.cat("สวัสดี")</code>'], why: 'ชื่อตัวแปร + จุด + say + ("ข้อความ")' },
+      { q: 'เครื่องหมาย . (จุด) ใน <code>cat.say("Hi")</code> ทำหน้าที่อะไร?', opts: ['เชื่อมตัวละครกับคำสั่งที่ให้ทำ', 'จบประโยค', 'ทำให้ข้อความเป็นตัวหนา', 'คั่นเวลา'], why: 'จุดบอกว่า “ตัวละคร cat ทำคำสั่ง say”' },
+      { q: 'ข้อความที่ให้ตัวละครพูด ต้องอยู่ในเครื่องหมายใด?', opts: ['เครื่องหมายคำพูด <code>" "</code>', 'วงเล็บเหลี่ยม <code>[ ]</code>', 'วงเล็บปีกกา <code>{ }</code>', 'ไม่ต้องมีเครื่องหมาย'], why: 'ข้อความ (String) ต้องอยู่ใน " " เสมอ' },
+      { q: 'ก่อนจะใช้ <code>cat.say(...)</code> ได้ ต้องมีคำสั่งใดก่อน?', opts: ["<code>cat = Sprite('Cat')</code>", '<code>say = cat</code>', '<code>cat.say()</code>', 'ไม่ต้องมีอะไรก่อน'], why: 'ต้องประกาศตัวแปรตัวละครก่อน จึงจะสั่งได้' },
+      { q: "ผลของโค้ดนี้คืออะไร?", code: "robot = Sprite('Robot')\nrobot.say(\"Hi\")", opts: ['ตัวละคร Robot พูดว่า Hi', 'ตัวละคร Robot พูดว่า robot', 'เกิดข้อผิดพลาด', 'ตัวละคร Hi พูดว่า Robot'], why: 'robot คือ Robot และ say แสดงข้อความ Hi' }
+    ]
+  },
+  {
+    id: 3, place: 'ถ้ำกล่องคำ', emo: '📦', color: '#fff2cc', topic: 'แสดงผลด้วยตัวแปร sprite.say(ตัวแปร)', mode: 'predict',
+    lesson: {
+      know: [
+        'เราสร้างตัวแปรเก็บ <b>ข้อความ</b> หรือ <b>ตัวเลข</b> ได้ เช่น <code class="i">msg = "ยินดีต้อนรับ"</code>',
+        'จากนั้นใส่ <b>ชื่อตัวแปร</b> ลงใน say ได้เลย <b>ไม่ต้องมี " "</b> ตัวละครจะพูด “ค่าที่อยู่ในกล่อง” — แต่ถ้าใส่ " " ครอบ ตัวละครจะพูดชื่อกล่องตรง ๆ'
+      ],
+      tpl: [['ชื่อตัวแปร', 'v', 'ตัวละคร'], ['.', 'o', ''], ['say', 'k', ''], ['(', 'o', ''], ['ตัวแปร', 'v', 'ไม่มี " "'], [')', 'o', '']],
+      parts: [['msg = "ไปกัน"', 'สร้างกล่อง msg เก็บข้อความ'], ['cat.say(msg)', 'cat พูดว่า ไปกัน'], ['cat.say("msg")', 'cat พูดคำว่า msg ตรง ๆ'], ['score = 10', 'ตัวแปรเก็บตัวเลขได้ ไม่ต้องมี " "']],
+      examples: ["cat = Sprite('Cat')\nmsg = \"ยินดีต้อนรับ\"\ncat.say(msg)", "dog = Sprite('Dog')\nscore = 100\ndog.say(score)"],
+      notes: ['ตัวแปรเก็บข้อความ/ตัวเลขได้ เช่น <code>msg = "Hi"</code>', 'รูปแบบ: <code>sprite.say(ตัวแปร)</code>', 'ใส่ชื่อตัวแปร <b>ไม่ต้องมี " "</b>', 'ใส่ " " = พูดคำนั้นตรง ๆ', 'ชื่อตัวแปรต้องสะกดและตัวพิมพ์ตรงกันทุกตัว']
+    },
+    rounds: [
+      { code: "cat = Sprite('Cat')\nmsg = \"ยินดีต้อนรับ\"\ncat.say(msg)", q: 'cat จะพูดว่าอะไร?', opts: ['ยินดีต้อนรับ', 'msg', '"msg"', 'เกิดข้อผิดพลาด'], why: 'say(msg) ไม่มี " " จึงพูดค่าที่อยู่ในตัวแปร msg' },
+      { code: "cat = Sprite('Cat')\nmsg = \"ยินดีต้อนรับ\"\ncat.say(\"msg\")", q: 'cat จะพูดว่าอะไร?', opts: ['msg', 'ยินดีต้อนรับ', 'cat', 'เกิดข้อผิดพลาด'], why: 'มี " " ครอบ แปลว่าเป็นข้อความ จึงพูดคำว่า msg ตรง ๆ' },
+      { code: "dog = Sprite('Dog')\nscore = 10\ndog.say(score)", q: 'dog จะพูดว่าอะไร?', opts: ['10', 'score', 'dog', 'เกิดข้อผิดพลาด'], why: 'ตัวแปร score เก็บตัวเลข 10' },
+      { code: "panda = Sprite('Panda')\nname = \"ต้นกล้า\"\nname = \"ใบเตย\"\npanda.say(name)", q: 'panda จะพูดว่าอะไร?', opts: ['ใบเตย', 'ต้นกล้า', 'ต้นกล้า ใบเตย', 'name'], why: 'กล่องเก็บได้ทีละค่า ค่าใหม่ “ใบเตย” แทนที่ค่าเดิม' },
+      { code: "robot = Sprite('Robot')\nfood = \"พิซซ่า\"\nrobot.say(\"ฉันชอบ\")\nrobot.say(food)", q: 'คำพูด “สุดท้าย” ของ robot คืออะไร?', opts: ['พิซซ่า', 'ฉันชอบ', 'food', 'robot'], why: 'บรรทัดสุดท้าย say(food) จึงพูดว่า พิซซ่า' },
+      { code: "cat = Sprite('Cat')\ntext = \"ฮัลโหล\"\ncat.say(Text)", q: 'เกิดอะไรขึ้น?', opts: ['เกิดข้อผิดพลาด เพราะ Text กับ text ไม่ใช่ตัวเดียวกัน', 'cat พูดว่า ฮัลโหล', 'cat พูดว่า Text', 'cat พูดว่า text'], why: 'Python แยกตัวพิมพ์เล็ก–ใหญ่ Text ≠ text จึงหาตัวแปรไม่เจอ' }
+    ],
+    gate: [
+      { q: 'ผลของโค้ดนี้คืออะไร?', code: "cat = Sprite('Cat')\nmsg = \"ไปกันเลย\"\ncat.say(msg)", opts: ['cat พูดว่า ไปกันเลย', 'cat พูดว่า msg', 'เกิดข้อผิดพลาด', 'ไม่มีอะไรเกิดขึ้น'], why: 'ไม่มี " " จึงพูดค่าในตัวแปร' },
+      { q: 'ผลของโค้ดนี้คืออะไร?', code: "cat = Sprite('Cat')\nmsg = \"ไปกันเลย\"\ncat.say(\"msg\")", opts: ['cat พูดว่า msg', 'cat พูดว่า ไปกันเลย', 'เกิดข้อผิดพลาด', 'cat พูดว่า cat'], why: 'มี " " จึงเป็นข้อความ msg ตรง ๆ' },
+      { q: 'ถ้าจะให้ตัวละครพูดค่าในตัวแปร ต้องเขียนอย่างไร?', opts: ['ใส่ชื่อตัวแปรใน say โดยไม่มี " "', 'ใส่ชื่อตัวแปรใน " "', 'ใส่ชื่อตัวแปรใน [ ]', 'เขียนชื่อตัวแปรหลัง say โดยไม่มีวงเล็บ'], why: 'sprite.say(ตัวแปร) — ไม่มี " "' },
+      { q: 'ผลของโค้ดนี้คืออะไร?', code: "bear = Sprite('Bear')\nscore = 100\nbear.say(score)", opts: ['bear พูดว่า 100', 'bear พูดว่า score', 'เกิดข้อผิดพลาด', 'bear พูดว่า bear'], why: 'score เก็บค่า 100' },
+      { q: 'ผลของโค้ดนี้คืออะไร?', code: "cat = Sprite('Cat')\nname = \"มะลิ\"\nname = \"ข้าวปั้น\"\ncat.say(name)", opts: ['cat พูดว่า ข้าวปั้น', 'cat พูดว่า มะลิ', 'cat พูดว่า มะลิ ข้าวปั้น', 'cat พูดว่า name'], why: 'ค่าล่าสุดของ name คือ ข้าวปั้น' }
+    ]
+  },
+  {
+    id: 4, place: 'หอนาฬิกา', emo: '⏰', color: '#e3fbef', topic: 'กำหนดเวลาพูด , วินาที', mode: 'build',
+    lesson: {
+      know: [
+        'เราบอกได้ว่าให้ตัวละครพูด <b>นานกี่วินาที</b> โดยใส่ <b>เครื่องหมายจุลภาค ( , )</b> ต่อท้ายข้อความ แล้วตามด้วย <b>ตัวเลขวินาที</b>',
+        'ครบเวลาแล้วกล่องคำพูดจะหายไป และคำสั่งถัดไปจึงทำงาน — ถ้าไม่ใส่เวลา ตัวละครจะพูดค้างไว้ ใช้กับตัวแปรได้ด้วย เช่น <code class="i">cat.say(msg, 3)</code>'
+      ],
+      tpl: [['ชื่อตัวแปร', 'v', ''], ['.say', 'k', ''], ['(', 'o', ''], ['"ข้อความ"', 's', 'หรือตัวแปร'], [',', 'o', 'คั่น'], ['วินาที', 'n', 'ตัวเลข'], [')', 'o', '']],
+      parts: [['"สวัสดี"', 'ข้อความ หรือชื่อตัวแปร'], [',', 'จุลภาค คั่นระหว่างข้อความกับเวลา'], ['2', 'เวลาเป็นวินาที เป็นตัวเลข ไม่ต้องมี " "'], ['ไม่ใส่เวลา', 'ตัวละครพูดค้างไว้']],
+      examples: ["cat = Sprite('Cat')\ncat.say(\"สวัสดี\", 2)\ncat.say(\"ไปกันเถอะ\", 3)", "bird = Sprite('Bird')\nmsg = \"บินแล้ว!\"\nbird.say(msg, 2)"],
+      notes: ['รูปแบบ: <code>ชื่อตัวแปร.say("ข้อความ", วินาที)</code>', 'ใช้ <b>,</b> คั่นข้อความกับเวลา', 'เวลาเป็นตัวเลข ไม่ต้องมี " "', 'ใช้กับตัวแปรได้: <code>cat.say(msg, 2)</code>', 'ไม่ใส่เวลา = พูดค้างไว้']
+    },
+    rounds: [
+      { mission: 'ให้ cat พูดว่า สวัสดี นาน 2 วินาที', given: "cat = Sprite('Cat')", t: ['cat', '.', 'say', '(', '"สวัสดี"', ',', '2', ')'], d: [['"2"', 'เวลาเป็นตัวเลข ไม่ต้องมี " "'], [';', 'ใช้ , คั่น'], ['.', ''], [':', 'ใช้ , คั่น']] },
+      { mission: 'ให้ bird พูดว่า บินแล้ว นาน 3 วินาที', given: "bird = Sprite('Bird')", t: ['bird', '.', 'say', '(', '"บินแล้ว"', ',', '3', ')'], d: [['3 วินาที', 'ใส่แค่ตัวเลข'], ['Bird', 'ใช้ชื่อตัวแปร bird'], [';', 'ใช้ , คั่น'], ['=', '']] },
+      { mission: 'ให้ cat พูดค่าในตัวแปร msg นาน 2 วินาที', given: "cat = Sprite('Cat')\nmsg = \"เก่งมาก\"", t: ['cat', '.', 'say', '(', 'msg', ',', '2', ')'], d: [['"msg"', 'ใส่ " " จะพูดคำว่า msg ตรง ๆ'], ['"2"', 'เวลาเป็นตัวเลข'], [';', ''], ['Msg', 'ตัวพิมพ์ต้องตรงกัน']] },
+      { mission: 'ให้ robot พูดว่า ลาก่อน นาน 1 วินาที', given: "robot = Sprite('Robot')", t: ['robot', '.', 'say', '(', '"ลาก่อน"', ',', '1', ')'], d: [['Say', 'say ต้องเป็นตัวเล็ก'], ['ลาก่อน', 'ข้อความต้องอยู่ใน " "'], [':', 'ใช้ , คั่น'], ['"1"', 'เวลาเป็นตัวเลข']] },
+      { mission: 'ให้ dog พูดว่า เจอสมบัติ นาน 4 วินาที', given: "dog = Sprite('Dog')", t: ['dog', '.', 'say', '(', '"เจอสมบัติ"', ',', '4', ')'], d: [['4s', 'ใส่แค่ตัวเลข'], ['dog.', ''], [';', 'ใช้ , คั่น'], ['==', '']] }
+    ],
+    gate: [
+      { q: '<code>cat.say("สวัสดี", 3)</code> หมายถึงอะไร?', opts: ['cat พูดว่า สวัสดี นาน 3 วินาที', 'cat พูดว่า สวัสดี 3 ครั้ง', 'cat พูดว่า สวัสดี3', 'รอ 3 วินาทีแล้ว cat จึงพูด'], why: 'ตัวเลขหลัง , คือเวลาเป็นวินาที' },
+      { q: 'ระหว่างข้อความกับเวลา ใช้เครื่องหมายใดคั่น?', opts: ['<code>,</code> จุลภาค', '<code>.</code> จุด', '<code>;</code> อัฒภาค', '<code>:</code> ทวิภาค'], why: 'ใช้ , คั่นข้อมูลในวงเล็บ' },
+      { q: 'ข้อใดเขียนถูกต้อง?', opts: ['<code>dog.say("โฮ่ง", 2)</code>', '<code>dog.say("โฮ่ง" 2)</code>', '<code>dog.say("โฮ่ง", "2")</code>', '<code>dog.say("โฮ่ง"), 2</code>'], why: 'ต้องมี , และเวลาเป็นตัวเลข อยู่ในวงเล็บ' },
+      { q: 'ถ้าเขียน <code>cat.say("Hi")</code> โดยไม่ใส่เวลา จะเกิดอะไรขึ้น?', opts: ['cat พูดค้างไว้จนกว่าจะมีคำสั่งใหม่', 'cat พูด 1 วินาทีแล้วหาย', 'เกิดข้อผิดพลาด', 'cat ไม่พูดอะไร'], why: 'ไม่ใส่เวลา กล่องคำพูดจะค้างอยู่' },
+      { q: 'ผลของโค้ดนี้คืออะไร?', code: "cat = Sprite('Cat')\nmsg = \"เย้\"\ncat.say(msg, 2)", opts: ['cat พูดว่า เย้ นาน 2 วินาที', 'cat พูดว่า msg นาน 2 วินาที', 'cat พูดว่า เย้ 2 ครั้ง', 'เกิดข้อผิดพลาด'], why: 'ใช้ตัวแปรร่วมกับเวลาได้' }
+    ]
+  },
+  {
+    id: 5, place: 'ปราสาทบอส', emo: '🏰', color: '#efe6ff', topic: 'ภารกิจบอส: เขียนโปรแกรมเอง', mode: 'type',
+    lesson: {
+      know: [
+        'ถึงเวลารวมพลัง! ด่านนี้นักผจญภัยต้อง <b>พิมพ์โค้ดเอง</b> ให้ครบตามภารกิจ แล้วกด ▶ รัน ตัวละครจะทำตามคำสั่งจริง',
+        'ถ้ามีข้อผิดพลาด ระบบจะบอกบรรทัดและสาเหตุ ให้อ่านแล้วแก้ไข — นี่คือการ <b>Debug</b> แบบนักเขียนโปรแกรมตัวจริง'
+      ],
+      tpl: [['ประกาศ', 'v', ''], ['→', 'o', ''], ['พูด', 'k', ''], ['→', 'o', ''], ['เวลา', 'n', '']],
+      parts: [["cat = Sprite('Cat')", '① ประกาศตัวแปรตัวละคร'], ['cat.say("สวัสดี")', '② สั่งให้พูด'], ['msg = "ไปกัน"\ncat.say(msg)', '③ พูดด้วยตัวแปร'], ['cat.say("บ๊ายบาย", 2)', '④ พูดตามเวลาที่กำหนด']],
+      examples: ["hero = Sprite('Hero')\nmsg = \"ออกผจญภัย!\"\nhero.say(\"สวัสดีทุกคน\", 2)\nhero.say(msg)"],
+      notes: ["ประกาศ: <code>x = Sprite('ชื่อ')</code>", 'พูด: <code>x.say("ข้อความ")</code>', 'พูดตัวแปร: <code>x.say(ตัวแปร)</code>', 'กำหนดเวลา: <code>x.say("ข้อความ", วินาที)</code>', 'Error ไม่น่ากลัว อ่านบรรทัดที่บอก แล้วแก้!']
+    },
+    missions: [
+      { text: 'สร้างตัวแปร <b>robot</b> แทนตัวละคร <b>Robot</b> แล้วให้ robot พูดว่า <b>สวัสดี</b>', var: 'robot', name: 'Robot', says: [{ text: 'สวัสดี' }], sol: "robot = Sprite('Robot')\nrobot.say(\"สวัสดี\")" },
+      { text: 'สร้างตัวแปร <b>panda</b> แทนตัวละคร <b>Panda</b> แล้วให้พูดว่า <b>ฉันหิว</b> นาน <b>2 วินาที</b>', var: 'panda', name: 'Panda', says: [{ text: 'ฉันหิว', secs: 2 }], sol: "panda = Sprite('Panda')\npanda.say(\"ฉันหิว\", 2)" },
+      { text: 'สร้างตัวแปร <b>msg</b> เก็บข้อความ <b>ไปผจญภัยกัน</b> แล้วให้ <b>cat</b> (ตัวละคร Cat) พูด <b>ด้วยตัวแปร msg</b>', var: 'cat', name: 'Cat', vars: [['msg', 'ไปผจญภัยกัน']], says: [{ text: 'ไปผจญภัยกัน', fromVar: 'msg' }], sol: "cat = Sprite('Cat')\nmsg = \"ไปผจญภัยกัน\"\ncat.say(msg)" },
+      { text: 'ให้ <b>dog</b> (ตัวละคร Dog) พูด 2 ประโยค: <b>โฮ่ง</b> นาน <b>1 วินาที</b> แล้วตามด้วย <b>หาสมบัติเจอแล้ว</b>', var: 'dog', name: 'Dog', says: [{ text: 'โฮ่ง', secs: 1 }, { text: 'หาสมบัติเจอแล้ว' }], sol: "dog = Sprite('Dog')\ndog.say(\"โฮ่ง\", 1)\ndog.say(\"หาสมบัติเจอแล้ว\")" }
+    ],
+    gate: [
+      { q: 'ข้อใดเรียงลำดับคำสั่งถูกต้อง?', code: "# A\ncat.say(\"Hi\")\ncat = Sprite('Cat')", opts: ["ต้องสลับ: ประกาศ <code>cat = Sprite('Cat')</code> ก่อน แล้วจึง say", 'ถูกต้องแล้ว', 'ต้องลบบรรทัด say', 'ต้องเปลี่ยน cat เป็น Cat'], why: 'ต้องประกาศตัวแปรก่อนใช้งานเสมอ' },
+      { q: 'โค้ดใดทำให้ hero พูดค่าในตัวแปร msg นาน 2 วินาที?', opts: ['<code>hero.say(msg, 2)</code>', '<code>hero.say("msg", 2)</code>', '<code>hero.say(msg 2)</code>', '<code>msg.say(hero, 2)</code>'], why: 'ตัวแปรไม่มี " " และใช้ , คั่นเวลา' },
+      { q: 'โค้ดนี้ผิดที่ใด?', code: "bird = sprite('Bird')\nbird.say(\"บิน\")", opts: ['sprite ต้องเป็น Sprite (S ตัวใหญ่)', 'bird ต้องเป็น Bird', 'say ต้องเป็น Say', 'ไม่มีข้อผิด'], why: 'Python แยกตัวพิมพ์เล็ก–ใหญ่' },
+      { q: 'โค้ดนี้ผิดที่ใด?', code: "cat = Sprite('Cat')\ncat.say(สวัสดี)", opts: ['ข้อความ สวัสดี ต้องอยู่ใน " "', 'ต้องมีเวลา', 'cat ต้องเป็นตัวใหญ่', 'ไม่มีข้อผิด'], why: 'ข้อความต้องอยู่ในเครื่องหมายคำพูด' },
+      { q: 'โค้ดนี้ตัวละครพูดทั้งหมดกี่ครั้ง?', code: "fox = Sprite('Fox')\nfox.say(\"หนึ่ง\", 1)\nfox.say(\"สอง\", 1)\nfox.say(\"สาม\")", opts: ['3 ครั้ง', '1 ครั้ง', '2 ครั้ง', '5 ครั้ง'], why: 'มีคำสั่ง say 3 บรรทัด' }
+    ]
+  }
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = { student: null, open: [], progress: {}, preview: false, run: null, pin: null, pollT: null, stopPlay: null, teacherRows: [], autoT: null };
+
+function show(id) {
+  if (S.stopPlay && id !== 'scrPlay') { S.stopPlay(); S.stopPlay = null; }
+  document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) show(g.dataset.go); });
+
+/* =========================================================
+   LOGIN + MAP
+   ========================================================= */
+function initLogin() {
+  const grades = ['ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+  $('#inGrade').innerHTML = '<option value="">เลือกชั้น</option>' + grades.map(g => `<option>${g}</option>`).join('');
+  $('#inRoom').innerHTML = '<option value="">เลือกห้อง</option>' + Array.from({ length: 15 }, (_, i) => `<option>${i + 1}</option>`).join('');
+  const chip = $('#modeChip');
+  chip.textContent = MODE === 'demo' ? '🧪 โหมดทดลอง (ยังไม่เชื่อมชีต)' : '🟢 เชื่อมต่อ Google Sheet';
+  chip.className = 'chip ' + (MODE === 'demo' ? 'demo' : 'live');
+  const saved = store.get('spriteHansaStudent');
+  if (saved) { $('#inName').value = saved.name; $('#inGrade').value = saved.grade; $('#inRoom').value = saved.room; }
+}
+$('#btnLogin').onclick = async () => {
+  const name = $('#inName').value.replace(/\s+/g, ' ').trim(), grade = $('#inGrade').value, room = $('#inRoom').value;
+  if (name.length < 3) return $('#loginErr').textContent = 'กรุณากรอกชื่อ-นามสกุล';
+  if (!grade || !room) return $('#loginErr').textContent = 'กรุณาเลือกชั้นและห้อง';
+  $('#loginErr').textContent = ''; $('#btnLogin').disabled = true;
+  S.student = { name, grade, room }; S.preview = false;
+  store.set('spriteHansaStudent', S.student);
+  try { S.progress = await call('getProgress', S.student) || {}; } catch (e) { S.progress = {}; toast('โหลดคะแนนเดิมไม่สำเร็จ: ' + e.message); }
+  $('#btnLogin').disabled = false;
+  enterMap();
+};
+function enterMap() {
+  $('#meChip').hidden = false;
+  $('#meChip').textContent = S.preview ? '🧑‍🏫 ครู (ทดลอง)' : `🧒 ${S.student.name} · ${S.student.grade}/${S.student.room}`;
+  $('#btnOut').hidden = false;
+  $('#previewNote').hidden = !S.preview;
+  renderMap(); show('scrMap'); startPoll();
+}
+$('#btnOut').onclick = () => {
+  stopPoll(); S.student = null; S.preview = false; S.progress = {};
+  $('#meChip').hidden = true; $('#btnOut').hidden = true; show('scrLogin');
+};
+$('#btnBackTeacher').onclick = () => { stopPoll(); S.preview = false; $('#meChip').hidden = true; $('#btnOut').hidden = true; openTeacher(); };
+
+const isOpen = id => S.preview || S.open.includes(id);
+function renderMap() {
+  $('#openTxt').textContent = S.preview ? 'เปิดทุกด่าน (โหมดครู)' : S.open.length ? `🔓 ครูเปิด: ด่าน ${S.open.join(', ')}` : '⏳ รอครูเปิดด่าน…';
+  let total = 0;
+  $('#map').innerHTML = LEVELS.map(L => {
+    const p = S.progress[L.id], open = isOpen(L.id);
+    if (p) total += p.score;
+    const st = p ? 'passed' : open ? 'open' : 'locked';
+    const badge = p ? '<span class="badge passed">ผ่านแล้ว ✓</span>' : open ? '<span class="badge open">เปิดแล้ว!</span>' : '<span class="badge">🔒 ล็อก</span>';
+    return `<div class="stn ${st}${open && p ? ' open' : ''}">
+      ${badge}
+      <div class="emo" style="background:${L.color}">${L.emo}</div>
+      <div class="num">ด่าน ${L.id}</div>
+      <h3>${L.place}</h3>
+      <div class="topic">${L.topic}</div>
+      ${p ? `<div>${starsHtml(p.stars)} <b>${p.score}</b> คะแนน</div>` : ''}
+      <div class="row" style="margin-top:6px">
+        ${open ? `<button class="btn sm" data-lv="${L.id}">${p ? 'เล่นอีกครั้ง' : 'เข้าด่าน ▶'}</button>` : ''}
+        ${p ? `<button class="btn ghost sm" data-review="${L.id}">📒 ทบทวน</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  $('#totalScore').textContent = total;
+}
+$('#map').addEventListener('click', e => {
+  const b = e.target.closest('[data-lv],[data-review]'); if (!b) return;
+  openLesson(Number(b.dataset.lv || b.dataset.review));
+});
+async function pollState() {
+  try {
+    const st = await call('getState');
+    const before = S.open.join(), now = (st.openLevels || []);
+    const added = now.filter(x => !S.open.includes(x));
+    S.open = now;
+    if (before !== now.join()) {
+      if (added.length && !S.preview) toast(`🔓 ครูเปิดด่าน ${added.join(', ')} แล้ว!`);
+      if (!$('#scrMap').hidden) renderMap();
+    }
+  } catch (e) { $('#openTxt').textContent = '⚠️ เชื่อมต่อไม่ได้ กำลังลองใหม่…'; }
+}
+function startPoll() { stopPoll(); pollState(); S.pollT = setInterval(pollState, MODE === 'demo' ? 2000 : 5000); }
+function stopPoll() { clearInterval(S.pollT); S.pollT = null; }
+
+/* =========================================================
+   LESSON
+   ========================================================= */
+function openLesson(id) {
+  const L = LEVELS[id - 1], ls = L.lesson;
+  const el = $('#scrLesson');
+  el.innerHTML = `
+    <div class="lesson-head">
+      <div class="emo" style="background:${L.color}">${L.emo}</div>
+      <div><div class="num muted" style="font-weight:700">ด่าน ${L.id} · ${L.place}</div><h1 style="font-size:clamp(24px,4vw,34px)">${L.topic}</h1></div>
+    </div>
+    <div class="lesson-grid">
+      <div class="card">
+        <div class="sec-t">💡 ความรู้</div>
+        <div class="know">${ls.know.map(k => `<p>${k}</p>`).join('')}</div>
+        <div class="tpl-box">
+          <div class="sec-t">🧩 เทมเพลตคำสั่ง</div>
+          <div class="tpl">${ls.tpl.map(([t, c, l]) => `<span class="p ${c}">${esc(t)}${l ? `<small>${esc(l)}</small>` : '<small>&nbsp;</small>'}</span>`).join('')}</div>
+          <div class="parts">${ls.parts.map(([c, d]) => `<div><code class="i">${esc(c)}</code><span>${d}</span></div>`).join('')}</div>
+        </div>
+        <div class="sec-t">🎬 ตัวอย่าง — กด ▶ เพื่อดูผล</div>
+        <div class="ex">
+          ${ls.examples.map((c, i) => `<div>${codeBlock(c)}<button class="btn sm yel" data-ex="${i}" style="margin-top:8px">▶ รันตัวอย่างนี้</button></div>`).join('')}
+          <div id="lsStage" class="stage"></div>
+        </div>
+      </div>
+      <div>
+        <div class="note">
+          <div class="sec-t">📒 สรุปจดลงสมุด</div>
+          <ol>${ls.notes.map(n => `<li>${n}</li>`).join('')}</ol>
+        </div>
+        <div class="card" style="margin-top:18px;text-align:center">
+          <p style="font-weight:600;margin-bottom:10px">${modeIntro(L)}</p>
+          ${isOpen(L.id) ? `<button id="btnStart" class="btn big pink">เริ่มภารกิจ 🎮</button>` : `<p class="muted">🔒 ครูยังไม่เปิดด่านนี้</p>`}
+          <p style="margin-top:12px"><button class="btn ghost sm" id="btnLsBack">⬅ กลับแผนที่</button></p>
+        </div>
+      </div>
+    </div>`;
+  const stage = makeStage($('#lsStage'));
+  el.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => stage.run(ls.examples[b.dataset.ex]));
+  $('#btnLsBack').onclick = () => { stage.stop(); renderMap(); show('scrMap'); };
+  const st = $('#btnStart'); if (st) st.onclick = () => { stage.stop(); startMission(L); };
+  show('scrLesson');
+}
+function modeIntro(L) {
+  return {
+    catch: `🧺 เกมเก็บคำ: เลื่อนตะกร้ารับคำสั่งที่ถูกต้องให้ครบ ${L.goal} อัน หลบคำสั่งที่ผิด!`,
+    build: '🫧 เกมต่อคำ: กดฟองคำตามลำดับ เพื่อประกอบคำสั่งให้ถูกต้อง',
+    predict: '🔮 เกมทายผล: อ่านโค้ด แล้วทายว่าตัวละครจะพูดอะไร',
+    type: '⌨️ ภารกิจบอส: พิมพ์โค้ดเองให้ตัวละครทำตามภารกิจ'
+  }[L.mode] + '<br>จากนั้นตอบคำถามที่ <b>ประตู Logout 🚪</b> เพื่อผ่านด่าน';
+}
+
+/* =========================================================
+   MISSION FLOW
+   ========================================================= */
+function startMission(L) {
+  S.run = { L, score: 0, correct: 0, wrong: 0, t0: Date.now() };
+  const el = $('#scrPlay');
+  el.innerHTML = `<div class="play-head"><h2>${L.emo} ด่าน ${L.id}: ${L.place}</h2><span class="pill" id="pScore">⭐ 0</span><button class="btn ghost sm" id="btnQuit">ออกจากด่าน</button></div><div id="playArea"></div>`;
+  // กดสองครั้งเพื่อยืนยัน (confirm() อาจถูกบล็อกใน iframe ของ Apps Script)
+  const q = $('#btnQuit');
+  q.onclick = () => {
+    if (q.dataset.arm) { renderMap(); show('scrMap'); return; }
+    q.dataset.arm = '1'; q.textContent = 'กดอีกครั้งเพื่อออก (คะแนนด่านนี้จะหาย)'; q.classList.add('pink');
+    setTimeout(() => { if (q.isConnected) { delete q.dataset.arm; q.textContent = 'ออกจากด่าน'; q.classList.remove('pink'); } }, 3000);
+  };
+  show('scrPlay');
+  ({ catch: playCatch, build: playBuild, predict: playPredict, type: playType })[L.mode](L, $('#playArea'));
+}
+function addScore(n) { S.run.score = Math.max(0, S.run.score + n); const p = $('#pScore'); if (p) p.textContent = '⭐ ' + S.run.score; }
+function missionDone() { if (S.stopPlay) { S.stopPlay(); S.stopPlay = null; } openGate(S.run.L); }
+
+/* ---------- CATCH ---------- */
+function playCatch(L, root) {
+  root.innerHTML = `
+    <div class="ref" id="cRef">🧩 คำสั่งที่ถูก: <code>${hl("ชื่อตัวแปร = Sprite('ชื่อตัวละคร')")}</code></div>
+    <div class="row" style="margin-bottom:10px"><span class="pill" id="cHearts">❤️❤️❤️</span><span class="pill" id="cGot">🧺 0 / ${L.goal}</span><span class="muted" style="font-size:14px">เลื่อนเมาส์/นิ้วบนจอ หรือกดปุ่ม ← → เพื่อขยับตะกร้า</span></div>
+    <div class="field" id="cField"><div class="hero" id="cHero">🦊<span class="b">🧺</span></div></div>
+    <div class="ctrl"><button id="cL" aria-label="ซ้าย">◀</button><button id="cR" aria-label="ขวา">▶</button></div>
+    <div class="sec-t" style="margin-top:12px;font-size:16px">🎒 คำที่เก็บได้</div><div class="bag" id="cBag"></div>`;
+  const field = $('#cField'), hero = $('#cHero');
+  const g = { got: 0, hearts: 3, items: [], spawn: 0, x: 0, target: null, vx: 0, run: true, last: performance.now(), raf: 0, lastGood: 0 };
+  const W = () => field.clientWidth, H = () => field.clientHeight, HW = 84;
+  g.x = W() / 2 - HW / 2;
+  function spawn() {
+    const goodChance = g.lastGood >= 2 ? 0.75 : 0.5;
+    const isGood = Math.random() < goodChance;
+    const it = isGood ? L.good() : L.bad();
+    g.lastGood = isGood ? 0 : g.lastGood + 1;
+    const d = document.createElement('div'); d.className = 'fall'; d.innerHTML = hl(it.code);
+    field.appendChild(d);
+    const w = d.offsetWidth;
+    const o = { el: d, good: isGood, why: it.why, code: it.code, w, h: d.offsetHeight, x: 4 + Math.random() * Math.max(1, W() - w - 8), y: -d.offsetHeight, v: 60 + Math.random() * 30 + g.got * 3 };
+    d.style.transform = `translate(${o.x}px,${o.y}px)`;
+    g.items.push(o);
+  }
+  function floaty(txt, x, y, color) { const f = document.createElement('div'); f.className = 'floaty'; f.textContent = txt; f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.color = color; field.appendChild(f); setTimeout(() => f.remove(), 900); }
+  function warn(msg) { const old = field.querySelector('.toast-in'); if (old) old.remove(); const t = document.createElement('div'); t.className = 'toast-in'; t.textContent = msg; field.appendChild(t); setTimeout(() => t.remove(), 2600); }
+  function catchIt(o) {
+    if (o.good) {
+      g.got++; S.run.correct++; addScore(10);
+      floaty('+10', o.x + o.w / 2, H() - 120, '#13924f');
+      const s = document.createElement('span'); s.textContent = o.code; $('#cBag').prepend(s);
+      $('#cGot').textContent = `🧺 ${g.got} / ${L.goal}`;
+      if (g.got === 8) { $('#cRef').innerHTML = '🧠 โหมดความจำ! ซ่อนเทมเพลตแล้ว — จำให้ได้นะ'; }
+      if (g.got >= L.goal) end(true);
+    } else {
+      g.hearts--; S.run.wrong++;
+      $('#cHearts').textContent = '❤️'.repeat(g.hearts) + '🤍'.repeat(3 - g.hearts);
+      field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake');
+      warn('❌ ' + o.code + ' — ' + o.why);
+      if (g.hearts <= 0) end(false);
+    }
+  }
+  function loop(t) {
+    if (!g.run) return;
+    const dt = Math.min(0.05, (t - g.last) / 1000); g.last = t;
+    g.spawn -= dt;
+    if (g.spawn <= 0) { spawn(); g.spawn = Math.max(0.75, 1.5 - g.got * 0.04); }
+    if (g.target != null) { const dx = g.target - (g.x + HW / 2); g.x += Math.sign(dx) * Math.min(Math.abs(dx), 700 * dt); }
+    g.x += g.vx * dt;
+    g.x = Math.max(0, Math.min(W() - HW, g.x));
+    hero.style.transform = `translateX(${g.x}px)`;
+    const top = H() - 92;
+    for (let i = g.items.length - 1; i >= 0; i--) {
+      const o = g.items[i];
+      o.y += o.v * dt;
+      o.el.style.transform = `translate(${o.x}px,${o.y}px)`;
+      const hit = o.y + o.h >= top && o.y <= top + 40 && o.x < g.x + HW - 6 && o.x + o.w > g.x + 6;
+      if (hit) { o.el.remove(); g.items.splice(i, 1); catchIt(o); if (!g.run) return; continue; }
+      if (o.y > H()) { o.el.remove(); g.items.splice(i, 1); }
+    }
+    g.raf = requestAnimationFrame(loop);
+  }
+  function end(win) {
+    g.run = false; cancelAnimationFrame(g.raf);
+    g.items.forEach(o => o.el.remove()); g.items = [];
+    const ov = document.createElement('div'); ov.className = 'overlay';
+    if (win) {
+      addScore(g.hearts * 10);
+      ov.innerHTML = `<div class="card"><div style="font-size:54px">🎉</div><h2>เก็บครบ ${L.goal} คำสั่งแล้ว!</h2><p class="muted" style="margin:8px 0 14px">หัวใจเหลือ ${g.hearts} ดวง (+${g.hearts * 10})<br>จำได้หรือยัง? <code>${hl("cat = Sprite('Cat')")}</code></p><button class="btn big grn" id="cNext">ไปประตู Logout 🚪</button></div>`;
+      field.appendChild(ov); $('#cNext').onclick = missionDone;
+    } else {
+      ov.innerHTML = `<div class="card"><div style="font-size:54px">💔</div><h2>หัวใจหมดแล้ว!</h2><p class="muted" style="margin:8px 0 14px">ทบทวนเทมเพลตอีกครั้ง แล้วลองใหม่นะ</p><button class="btn big" id="cAgain">เล่นใหม่ 🔁</button></div>`;
+      field.appendChild(ov); $('#cAgain').onclick = () => { stop(); startMission(L); };
+    }
+  }
+  const key = (e, down) => {
+    if (['ArrowLeft', 'a', 'A'].includes(e.key)) { g.vx = down ? -420 : (g.vx < 0 ? 0 : g.vx); g.target = null; e.preventDefault(); }
+    if (['ArrowRight', 'd', 'D'].includes(e.key)) { g.vx = down ? 420 : (g.vx > 0 ? 0 : g.vx); g.target = null; e.preventDefault(); }
+  };
+  const kd = e => key(e, true), ku = e => key(e, false);
+  const pm = e => { const r = field.getBoundingClientRect(); g.target = e.clientX - r.left; };
+  window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+  field.addEventListener('pointermove', pm); field.addEventListener('pointerdown', pm);
+  const hold = (btn, v) => { btn.onpointerdown = () => { g.vx = v; g.target = null; }; btn.onpointerup = btn.onpointerleave = () => { g.vx = 0; }; };
+  hold($('#cL'), -420); hold($('#cR'), 420);
+  function stop() { g.run = false; cancelAnimationFrame(g.raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); }
+  S.stopPlay = stop;
+  g.raf = requestAnimationFrame(t => { g.last = t; loop(t); });
+}
+
+/* ---------- BUILD ---------- */
+function playBuild(L, root) {
+  let ri = 0;
+  function round() {
+    const R = L.rounds[ri]; let idx = 0, miss = 0;
+    root.innerHTML = `
+      <div class="row" style="margin-bottom:10px"><span class="pill">🗝️ หีบที่ ${ri + 1} / ${L.rounds.length}</span><span class="pill" style="background:#fff7d6;white-space:normal">🎯 ภารกิจ: ${esc(R.mission)}</span></div>
+      ${R.given ? `<div class="given"><div class="muted" style="font-size:14px;font-weight:600">โค้ดที่มีอยู่แล้ว</div>${codeBlock(R.given)}</div>` : ''}
+      <div class="muted" style="font-size:14px;font-weight:600">ประกอบคำสั่งที่นี่ (กดฟองคำตามลำดับ)</div>
+      <div class="slots" id="bSlots">${R.t.map(t => `<span class="slot">${esc(t)}</span>`).join('')}</div>
+      <div class="bfield" id="bField"></div>
+      <div id="bMsg" class="console" hidden></div>
+      <div id="bDone" hidden style="margin-top:12px"><div id="bStage" class="stage"></div><div class="center" style="margin-top:12px"><button class="btn big grn" id="bNext"></button></div></div>`;
+    const toks = shuffle([...R.t.map(t => ({ t })), ...R.d.map(([t, why]) => ({ t, why, decoy: true }))]);
+    const field = $('#bField'); const cols = Math.max(3, Math.min(5, Math.floor(field.clientWidth / 130))); const rows = Math.ceil(toks.length / cols);
+    const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i));
+    toks.forEach((o, i) => {
+      const c = cells[i] % cols, r = Math.floor(cells[i] / cols);
+      const b = document.createElement('button'); b.className = 'tok'; b.innerHTML = hl(o.t); b.dataset.t = o.t;
+      if (o.why) b.dataset.why = o.why;
+      const pct = (c + 0.5) / cols * 100 + (Math.random() - 0.5) * (40 / cols);
+      b.style.left = `clamp(64px, ${pct}%, calc(100% - 64px))`;
+      b.style.top = ((r + 0.5) / rows * 100 + (Math.random() - 0.5) * (30 / rows)) + '%';
+      b.style.animationDelay = (-Math.random() * 3) + 's';
+      field.appendChild(b);
+    });
+    const msg = $('#bMsg');
+    field.onclick = e => {
+      const b = e.target.closest('.tok'); if (!b || idx >= R.t.length) return;
+      field.querySelectorAll('.hint').forEach(h => h.classList.remove('hint'));
+      if (b.dataset.t === R.t[idx]) {
+        const slot = $('#bSlots').children[idx]; slot.classList.add('f'); slot.innerHTML = hl(R.t[idx]);
+        b.remove(); idx++; msg.hidden = true;
+        if (idx === R.t.length) win();
+      } else {
+        miss++; S.run.wrong++;
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        msg.hidden = false; msg.className = 'console bad';
+        msg.textContent = '❌ ' + (b.dataset.why ? `${b.dataset.t} — ${b.dataset.why}` : 'ยังไม่ใช่คำถัดไป ลองนึกถึงเทมเพลตอีกครั้ง');
+        if (miss >= 2) { const nxt = [...field.querySelectorAll('.tok')].find(x => x.dataset.t === R.t[idx] && !x.dataset.why); if (nxt) nxt.classList.add('hint'); }
+      }
+    };
+    async function win() {
+      S.run.correct++; const pts = Math.max(5, 20 - miss * 5); addScore(pts);
+      field.hidden = true;
+      msg.hidden = false; msg.className = 'console good'; msg.textContent = `✅ เปิดหีบสำเร็จ! +${pts} คะแนน`;
+      $('#bDone').hidden = false;
+      const nb = $('#bNext'); const last = ri === L.rounds.length - 1;
+      nb.textContent = last ? 'ไปประตู Logout 🚪' : 'หีบถัดไป ➡'; nb.disabled = true;
+      const stage = makeStage($('#bStage'));
+      S.stopPlay = stage.stop;
+      const line = R.t.join('').replace(/,/g, ', ').replace(/=/g, ' = ');
+      await stage.run((R.given ? R.given + '\n' : '') + line);
+      nb.disabled = false;
+      nb.onclick = () => { stage.stop(); if (last) missionDone(); else { ri++; round(); } };
+    }
+  }
+  round();
+}
+
+/* ---------- PREDICT ---------- */
+function playPredict(L, root) {
+  let ri = 0;
+  function round() {
+    const R = L.rounds[ri]; let tries = 0;
+    const opts = shuffle(R.opts.map((t, i) => ({ t, ok: i === 0 })));
+    root.innerHTML = `
+      <div class="row" style="margin-bottom:10px"><span class="pill">🔮 ข้อ ${ri + 1} / ${L.rounds.length}</span></div>
+      <div class="lesson-grid">
+        <div class="card"><div class="sec-t">📜 อ่านโค้ด</div>${codeBlock(R.code)}<h3 style="margin-top:14px">${esc(R.q)}</h3>
+          <div class="opts" id="pOpts">${opts.map((o, i) => `<button class="opt" data-i="${i}">💬 ${esc(o.t)}</button>`).join('')}</div>
+          <div id="pWhy" class="why" hidden></div>
+          <div class="center" style="margin-top:12px"><button class="btn big grn" id="pNext" hidden></button></div>
+        </div>
+        <div class="card"><div class="sec-t">🎭 เวที</div><div id="pStage" class="stage"></div><div id="pCon" class="console" hidden></div></div>
+      </div>`;
+    const stage = makeStage($('#pStage'), $('#pCon'));
+    stage.reset('ตอบให้ถูก แล้วดูผลจริงที่นี่');
+    S.stopPlay = stage.stop;
+    $('#pOpts').onclick = async e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      const o = opts[b.dataset.i]; tries++;
+      if (!o.ok) { b.classList.add('no'); b.disabled = true; S.run.wrong++; $('#pWhy').hidden = false; $('#pWhy').innerHTML = '🤔 ยังไม่ใช่ ลองอ่านโค้ดทีละบรรทัดอีกครั้ง'; return; }
+      b.classList.add('ok'); $('#pOpts').querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const pts = tries === 1 ? 20 : 10; addScore(pts); if (tries === 1) S.run.correct++;
+      $('#pWhy').hidden = false; $('#pWhy').innerHTML = `✅ ถูกต้อง! +${pts} — ${esc(R.why)}`;
+      const nb = $('#pNext'); const last = ri === L.rounds.length - 1;
+      nb.hidden = false; nb.textContent = last ? 'ไปประตู Logout 🚪' : 'ข้อต่อไป ➡';
+      nb.onclick = () => { stage.stop(); if (last) missionDone(); else { ri++; round(); } };
+      await stage.run(R.code);
+    };
+  }
+  round();
+}
+
+/* ---------- TYPE ---------- */
+function checkMission(r, m) {
+  const norm = s => String(s).replace(/\s+/g, ' ').trim();
+  const c = r.steps.find(s => s.type === 'create' && s.var === m.var);
+  if (!c) return `ยังไม่ได้ประกาศตัวแปร ${m.var} = Sprite('${m.name}')`;
+  if (c.name !== m.name) return `ตัวแปร ${m.var} ต้องเป็นตัวละคร '${m.name}' (ตอนนี้เป็น '${c.name}')`;
+  for (const [n, v] of (m.vars || [])) { const e = r.env[n]; if (!e || e.type !== 'val' || norm(e.v) !== v) return `ต้องมีตัวแปร ${n} = "${v}"`; }
+  const says = r.steps.filter(s => s.type === 'say' && s.var === m.var);
+  if (says.length < m.says.length) return `${m.var} ต้องพูด ${m.says.length} ครั้ง (ตอนนี้พูด ${says.length} ครั้ง)`;
+  for (let i = 0; i < m.says.length; i++) {
+    const w = m.says[i], g = says[i];
+    if (norm(g.text) !== w.text) return `ประโยคที่ ${i + 1}: ตัวละครพูดว่า "${g.text}" แต่ภารกิจให้พูดว่า "${w.text}"`;
+    if (w.secs != null && g.secs !== w.secs) return `ประโยค "${w.text}" ต้องพูดนาน ${w.secs} วินาที (ใส่ , ${w.secs})`;
+    if (w.fromVar && g.argKind !== 'var') return `ต้องใส่ตัวแปร ${w.fromVar} ใน say() แทนการพิมพ์ข้อความตรง ๆ`;
+  }
+  return null;
+}
+function playType(L, root) {
+  let mi = 0;
+  function mission() {
+    const M = L.missions[mi]; let fails = 0, hinted = 0;
+    root.innerHTML = `
+      <div class="row" style="margin-bottom:10px"><span class="pill">⚔️ ภารกิจ ${mi + 1} / ${L.missions.length}</span></div>
+      <div class="card" style="margin-bottom:14px;background:#fff7d6;border-color:#ffd977"><div class="sec-t">🎯 ภารกิจ</div><p style="font-size:18px">${M.text}</p></div>
+      <div class="type-grid">
+        <div>
+          <textarea id="tEd" class="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="พื้นที่เขียนโค้ด"># เขียนโค้ดตรงนี้\n</textarea>
+          <div class="row" style="margin-top:10px"><button class="btn grn" id="tRun">▶ รัน</button><button class="btn yel sm" id="tHint">💡 ใบ้ (−5)</button><button class="btn ghost sm" id="tClr">ล้าง</button></div>
+          <div id="tHintBox" class="why" hidden></div>
+        </div>
+        <div><div id="tStage" class="stage"></div><div id="tCon" class="console" hidden></div><div id="tRes" class="console" hidden></div>
+          <div class="center" style="margin-top:12px"><button class="btn big grn" id="tNext" hidden></button></div></div>
+      </div>`;
+    const ed = $('#tEd'); ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length);
+    const stage = makeStage($('#tStage'), $('#tCon'));
+    S.stopPlay = stage.stop;
+    $('#tClr').onclick = () => { ed.value = ''; ed.focus(); };
+    $('#tHint').onclick = () => {
+      hinted++; addScore(-5);
+      const hb = $('#tHintBox'); hb.hidden = false;
+      hb.innerHTML = hinted === 1 ? `💡 ใช้เทมเพลต: <code>${hl("ตัวแปร = Sprite('ชื่อ')")}</code> แล้ว <code>${hl('ตัวแปร.say("ข้อความ", วินาที)')}</code>` : `💡 เฉลย (ลองพิมพ์ตามเองนะ):${codeBlock(M.sol)}`;
+    };
+    ed.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#tRun').click(); } });
+    $('#tRun').onclick = async () => {
+      $('#tRun').disabled = true; const res = $('#tRes'); res.hidden = true;
+      const r = await stage.run(ed.value);
+      $('#tRun').disabled = false;
+      if (!r.ok) { fails++; S.run.wrong++; return; }
+      const problem = checkMission(r, M);
+      res.hidden = false;
+      if (problem) { fails++; S.run.wrong++; res.className = 'console bad'; res.textContent = '🎯 ยังไม่ครบภารกิจ: ' + problem; return; }
+      const pts = Math.max(15, 40 - fails * 5); addScore(pts); S.run.correct++;
+      res.className = 'console good'; res.textContent = `🏆 ภารกิจสำเร็จ! +${pts} คะแนน`;
+      $('#tRun').disabled = true; ed.readOnly = true;
+      const nb = $('#tNext'); const last = mi === L.missions.length - 1;
+      nb.hidden = false; nb.textContent = last ? 'ไปประตู Logout 🚪' : 'ภารกิจต่อไป ➡';
+      nb.onclick = () => { stage.stop(); if (last) missionDone(); else { mi++; mission(); } };
+    };
+  }
+  mission();
+}
+
+/* =========================================================
+   GATE (Logout quiz)
+   ========================================================= */
+function openGate(L) {
+  const qs = shuffle(L.gate).slice(0, 3);
+  let qi = 0, right = 0; const marks = [];
+  const el = $('#scrGate');
+  function q() {
+    const Q = qs[qi];
+    const opts = shuffle(Q.opts.map((t, i) => ({ t, ok: i === 0 })));
+    el.innerHTML = `<div class="card" style="max-width:720px;margin:0 auto">
+      <div class="gate-door">🚪</div>
+      <h2 class="center">ประตู Logout · ด่าน ${L.id}</h2>
+      <p class="center muted">ตอบถูกอย่างน้อย 2 ใน 3 ข้อ เพื่อ Logout ออกจากด่าน</p>
+      <div class="prog">${qs.map((_, i) => `<i class="${marks[i] === true ? 'ok' : marks[i] === false ? 'no' : i === qi ? 'on' : ''}"></i>`).join('')}</div>
+      <h3 style="margin-bottom:8px">ข้อ ${qi + 1}. ${Q.q}</h3>
+      ${Q.code ? codeBlock(Q.code) : ''}
+      <div class="opts" id="gOpts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div>
+      <div id="gWhy" class="why" hidden></div>
+      <div class="center" style="margin-top:14px"><button class="btn big" id="gNext" hidden></button></div>
+    </div>`;
+    $('#gOpts').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      const o = opts[b.dataset.i];
+      $('#gOpts').querySelectorAll('.opt').forEach((x, i) => { x.disabled = true; if (opts[i].ok) x.classList.add('ok'); });
+      if (o.ok) { right++; S.run.correct++; } else { b.classList.add('no'); S.run.wrong++; }
+      marks[qi] = o.ok;
+      $('#gWhy').hidden = false; $('#gWhy').innerHTML = (o.ok ? '✅ ถูกต้อง! ' : '❌ ยังไม่ถูก — ') + Q.why;
+      const nb = $('#gNext'); nb.hidden = false; nb.textContent = qi < qs.length - 1 ? 'ข้อต่อไป ➡' : 'ดูผล';
+      nb.onclick = () => { if (qi < qs.length - 1) { qi++; q(); } else finish(); };
+    };
+  }
+  function finish() {
+    if (right >= 2) { addScore(right * 20); return showResult(L); }
+    el.innerHTML = `<div class="card result"><div style="font-size:64px">🔒</div><h2>ประตูยังไม่เปิด</h2><p class="muted" style="margin:8px 0 16px">ตอบถูก ${right} / 3 ข้อ — ทบทวนสรุปในสมุด แล้วลองใหม่ (คำถามจะเปลี่ยน)</p>
+      <div class="row" style="justify-content:center"><button class="btn big" id="gRetry">ลองตอบใหม่ 🔁</button><button class="btn ghost" id="gReview">📒 ดูบทเรียน</button></div></div>`;
+    $('#gRetry').onclick = () => openGate(L);
+    $('#gReview').onclick = () => {
+      const keep = S.run; openLesson(L.id);
+      const st = $('#btnStart'); if (st) { st.textContent = 'กลับไปประตู Logout 🚪'; st.onclick = () => { S.run = keep; openGate(L); }; }
+    };
+  }
+  q(); show('scrGate');
+}
+
+/* =========================================================
+   RESULT + SAVE
+   ========================================================= */
+async function showResult(L) {
+  const r = S.run; const secs = Math.round((Date.now() - r.t0) / 1000);
+  const stars = r.wrong <= 1 ? 3 : r.wrong <= 4 ? 2 : 1;
+  const el = $('#scrResult');
+  el.innerHTML = `<div class="card result">
+    <div style="font-size:60px">🏅</div>
+    <h2>Logout ผ่านด่าน ${L.id} สำเร็จ!</h2>
+    <div class="stars" style="margin:6px 0">${starsHtml(stars).replace(/^<span class="stars">|<\/span>$/g, '')}</div>
+    <div class="score">${r.score}</div><div class="muted">คะแนน · ถูก ${r.correct} · ผิด ${r.wrong} · ${Math.floor(secs / 60)} นาที ${secs % 60} วินาที</div>
+    <div id="saveMsg" class="console" style="margin-top:14px">⏳ กำลังบันทึกคะแนน…</div>
+    <div class="note" style="text-align:left;margin-top:16px"><div class="sec-t">📒 อย่าลืมจดสรุปด่านนี้</div><ol>${L.lesson.notes.map(n => `<li>${n}</li>`).join('')}</ol></div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn big" id="rMap">กลับแผนที่ 🗺️</button></div>
+  </div>`;
+  show('scrResult');
+  $('#rMap').onclick = () => { renderMap(); show('scrMap'); };
+  const old = S.progress[L.id];
+  S.progress[L.id] = { score: Math.max(r.score, old ? old.score : 0), stars: Math.max(stars, old ? old.stars : 0) };
+  const msg = $('#saveMsg');
+  if (S.preview) { msg.className = 'console good'; msg.textContent = '🧑‍🏫 โหมดครูทดลอง — ไม่บันทึกคะแนน'; return; }
+  const payload = { ...S.student, level: L.id, score: r.score, stars, correct: r.correct, wrong: r.wrong, secs };
+  async function trySave() {
+    msg.className = 'console'; msg.textContent = '⏳ กำลังบันทึกคะแนน…';
+    try { await call('saveScore', payload); msg.className = 'console good'; msg.textContent = '✅ บันทึกคะแนนลงระบบแล้ว'; }
+    catch (e) { msg.className = 'console bad'; msg.innerHTML = `⚠️ บันทึกไม่สำเร็จ: ${esc(e.message)} <button class="btn sm" id="reSave">ลองอีกครั้ง</button>`; $('#reSave').onclick = trySave; }
+  }
+  trySave();
+}
+
+/* =========================================================
+   TEACHER
+   ========================================================= */
+function openTeacher() {
+  show('scrTeacher');
+  $('#tLogin').hidden = !!S.pin; $('#tPanel').hidden = !S.pin;
+  if (S.pin) { loadTeacherLevels(); loadScores(); }
+  else setTimeout(() => $('#inPin').focus(), 50);
+}
+$('#btnTeacherGo').onclick = openTeacher;
+$('#btnPin').onclick = async () => {
+  const pin = $('#inPin').value.trim(); if (!pin) return;
+  $('#btnPin').disabled = true; $('#pinErr').textContent = '';
+  try { await call('teacherLogin', { pin }); S.pin = pin; $('#inPin').value = ''; openTeacher(); }
+  catch (e) { $('#pinErr').textContent = e.message; }
+  $('#btnPin').disabled = false;
+};
+$('#inPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnPin').click(); });
+$('#btnTLogout').onclick = () => { S.pin = null; clearInterval(S.autoT); $('#autoRef').checked = false; show('scrLogin'); };
+
+let tOpen = [];
+async function loadTeacherLevels() {
+  try { const st = await call('getState'); tOpen = st.openLevels || []; } catch (e) { $('#tLvMsg').textContent = '⚠️ ' + e.message; }
+  renderTeacherLevels();
+}
+function renderTeacherLevels() {
+  $('#tLevels').innerHTML = LEVELS.map(L => {
+    const on = tOpen.includes(L.id);
+    return `<div class="tlv ${on ? 'on' : ''}">
+      <span class="sw">${on ? '● เปิดอยู่' : '○ ปิด'}</span>
+      <b style="font-family:var(--f-head)">${L.emo} ด่าน ${L.id}</b><span style="font-size:14px">${L.topic}</span>
+      <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm ${on ? 'pink' : 'grn'}" data-tg="${L.id}">${on ? 'ปิดด่าน' : 'เปิดด่าน'}</button><button class="btn sm ghost" data-try="${L.id}">ทดลอง</button></div>
+    </div>`;
+  }).join('');
+}
+async function setLevels(list) {
+  $('#tLvMsg').textContent = '⏳ กำลังบันทึก…';
+  try { const st = await call('setLevels', { pin: S.pin, levels: list }); tOpen = st.openLevels; renderTeacherLevels(); $('#tLvMsg').textContent = `✅ เปิดอยู่: ${tOpen.length ? 'ด่าน ' + tOpen.join(', ') : 'ไม่มี (นักเรียนรอ)'}`; }
+  catch (e) { $('#tLvMsg').textContent = '⚠️ ' + e.message; }
+}
+$('#tLevels').addEventListener('click', e => {
+  const t = e.target.closest('[data-tg]'), tr = e.target.closest('[data-try]');
+  if (t) { const id = Number(t.dataset.tg); setLevels(tOpen.includes(id) ? tOpen.filter(x => x !== id) : [...tOpen, id].sort()); }
+  if (tr) { S.preview = true; S.student = null; S.progress = {}; enterMap(); openLesson(Number(tr.dataset.try)); }
+});
+$('#btnAllOn').onclick = () => setLevels(LEVELS.map(l => l.id));
+$('#btnAllOff').onclick = () => setLevels([]);
+
+async function loadScores() {
+  $('#btnRefresh').disabled = true;
+  try { const d = await call('getScores', { pin: S.pin }); S.teacherRows = d.rows || []; fillFilters(); renderScores(); }
+  catch (e) { $('#tSum').innerHTML = `<div>⚠️ ${esc(e.message)}</div>`; }
+  $('#btnRefresh').disabled = false;
+}
+function fillFilters() {
+  const keep = (sel, vals, label) => { const cur = sel.value; sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join(''); if (vals.includes(cur)) sel.value = cur; };
+  const gOrder = g => (g.startsWith('ป') ? 0 : 10) + (parseInt(g.replace(/\D/g, '')) || 0);
+  keep($('#fGrade'), [...new Set(S.teacherRows.map(r => String(r.grade)))].sort((a, b) => gOrder(a) - gOrder(b)), 'ทุกชั้น');
+  const g = $('#fGrade').value;
+  keep($('#fRoom'), [...new Set(S.teacherRows.filter(r => !g || String(r.grade) === g).map(r => String(r.room)))].sort((a, b) => a - b), 'ทุกห้อง');
+}
+function studentTable() {
+  const g = $('#fGrade').value, rm = $('#fRoom').value, map = {};
+  S.teacherRows.forEach(r => {
+    if ((g && String(r.grade) !== g) || (rm && String(r.room) !== rm)) return;
+    const k = keyOf(r.name, r.grade, r.room);
+    const s = map[k] || (map[k] = { name: r.name, grade: String(r.grade), room: String(r.room), lv: {}, last: '' });
+    const b = s.lv[r.level];
+    if (!b || r.score > b.score) s.lv[r.level] = { score: r.score, stars: Math.max(r.stars, b ? b.stars : 0) };
+    if (String(r.time) > s.last) s.last = String(r.time);
+  });
+  return Object.values(map).map(s => ({ ...s, total: Object.values(s.lv).reduce((a, b) => a + b.score, 0), passed: Object.keys(s.lv).length }))
+    .sort((a, b) => a.grade.localeCompare(b.grade) || (a.room - b.room) || (b.total - a.total));
+}
+function renderScores() {
+  const list = studentTable();
+  const avg = list.length ? Math.round(list.reduce((a, s) => a + s.total, 0) / list.length) : 0;
+  const perLv = LEVELS.map(L => list.filter(s => s.lv[L.id]).length);
+  $('#tSum').innerHTML = `<div>นักเรียน<b>${list.length}</b></div><div>คะแนนเฉลี่ย<b>${avg}</b></div>` + LEVELS.map((L, i) => `<div>ผ่านด่าน ${L.id}<b>${perLv[i]}</b></div>`).join('');
+  $('#tTable').innerHTML = `<thead><tr><th>#</th><th>ชื่อ-สกุล</th><th>ชั้น/ห้อง</th>${LEVELS.map(L => `<th class="n">ด่าน ${L.id}</th>`).join('')}<th class="n">รวม</th><th class="n">ผ่าน</th><th>ล่าสุด</th></tr></thead><tbody>` +
+    (list.length ? list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}/${esc(s.room)}</td>${LEVELS.map(L => { const v = s.lv[L.id]; return `<td class="n">${v ? `${v.score} <span class="stars" style="font-size:12px">${'★'.repeat(v.stars)}</span>` : '<span class="muted">–</span>'}</td>`; }).join('')}<td class="n"><b>${s.total}</b></td><td class="n">${s.passed}/${LEVELS.length}</td><td>${esc(s.last)}</td></tr>`).join('')
+      : `<tr><td colspan="${LEVELS.length + 6}" class="center muted" style="padding:24px">ยังไม่มีคะแนน</td></tr>`) + '</tbody>';
+}
+$('#fGrade').onchange = () => { fillFilters(); renderScores(); };
+$('#fRoom').onchange = renderScores;
+$('#btnRefresh').onclick = loadScores;
+$('#autoRef').onchange = e => { clearInterval(S.autoT); if (e.target.checked) S.autoT = setInterval(loadScores, 15000); };
+$('#btnCsv').onclick = () => {
+  const list = studentTable();
+  const head = ['ชื่อ-สกุล', 'ชั้น', 'ห้อง', ...LEVELS.map(L => 'ด่าน ' + L.id), 'รวม', 'ผ่าน(ด่าน)'];
+  const rows = list.map(s => [s.name, s.grade, s.room, ...LEVELS.map(L => s.lv[L.id] ? s.lv[L.id].score : ''), s.total, s.passed]);
+  const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `คะแนน-Sprite-หรรษา-${$('#fGrade').value || 'ทุกชั้น'}-${$('#fRoom').value || 'ทุกห้อง'}.csv`; a.click();
+};
+
+initLogin();
+</script>
+</body>
+</html>
